@@ -202,6 +202,7 @@ enum SENSOR_DEV {
 	sensor_dev_iris_smbus = 0x54,
 	sensor_dev_rsm3514e = 0x55,
 	sensor_dev_xdpe1e3g6a = 0x56,
+	sensor_dev_arke_smbus = 0x57,
 	sensor_dev_max
 };
 
