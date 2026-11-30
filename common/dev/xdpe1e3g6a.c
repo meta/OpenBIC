@@ -573,7 +573,7 @@ bool xdpe1e3g6a_get_config_checksum(uint8_t bus, uint8_t addr, uint32_t *checksu
 {
 	CHECK_NULL_ARG_WITH_RETURN(checksum, false);
 
-	uint8_t tx[4] = { 0, 0, 0, 0 };
+	const uint8_t tx[4] = { 0, 0, 0, 0 };
 	uint8_t rx[4] = { 0 };
 
 	if (!xdpe1e3g6a_fw_command(bus, addr, XDPE1E_FW_CMD_GET_CRC, tx, rx, 20)) {
@@ -595,7 +595,7 @@ bool xdpe1e_get_otp_remaining(uint8_t bus, uint8_t addr, uint8_t partition, uint
 {
 	CHECK_NULL_ARG_WITH_RETURN(bytes, false);
 
-	uint8_t tx[4] = { 0, 0, 0, partition };
+	const uint8_t tx[4] = { 0, 0, 0, partition };
 	uint8_t rx[4] = { 0 };
 
 	if (!xdpe1e3g6a_fw_command(bus, addr, XDPE1E_FW_CMD_OTP_PARTITION_SIZE_REMAINING, tx, rx,
@@ -911,7 +911,7 @@ static int xdpe1e_parse_row(const uint8_t *buf, uint32_t start, uint32_t len, ui
 	}
 
 	char *save_ptr = NULL;
-	char *tok = strtok_r(line, " \t", &save_ptr);
+	const char *tok = strtok_r(line, " \t", &save_ptr);
 	int tok_idx = 0;
 	int n = 0;
 
@@ -1170,7 +1170,7 @@ static bool xdpe1e_validate_sections(uint8_t dev, const struct xdpe1e_config_fil
 // GET_FW_ADDRESS option 2 returns the scratchpad (SCPAD) address used to stage OTP writes
 static bool xdpe1e_get_scratchpad_addr(uint8_t bus, uint8_t addr, uint32_t *scpad)
 {
-	uint8_t tx[4] = { 2, 0, 0, 0 };
+	const uint8_t tx[4] = { 2, 0, 0, 0 };
 	uint8_t rx[4] = { 0 };
 
 	if (!xdpe1e3g6a_fw_command(bus, addr, XDPE1E_FW_CMD_GET_FW_ADDRESS, tx, rx, 1)) {
@@ -1190,7 +1190,7 @@ static bool xdpe1e_get_scratchpad_addr(uint8_t bus, uint8_t addr, uint32_t *scpa
 // header_code = XVcode = 0xFE matches every non-trim OTP section (chapter 6.2.1)
 static bool xdpe1e_invalidate_all(uint8_t bus, uint8_t addr)
 {
-	uint8_t tx[4] = { 0xFE, 0xFE, 0, 0 };
+	const uint8_t tx[4] = { 0xFE, 0xFE, 0, 0 };
 
 	// 4 ms of soak per invalidated header; 100 ms covers roughly 25 sections
 	return xdpe1e3g6a_fw_command(bus, addr, XDPE1E_FW_CMD_OTP_SECTION_INVALIDATE, tx, NULL,
@@ -1270,7 +1270,7 @@ static bool xdpe1e_otp_config_store(uint8_t bus, uint8_t addr, uint32_t size_byt
 		return false;
 	}
 
-	uint8_t tx[4] = { size_bytes & 0xFF, (size_bytes >> 8) & 0xFF, 0, 0 };
+	const uint8_t tx[4] = { size_bytes & 0xFF, (size_bytes >> 8) & 0xFF, 0, 0 };
 
 	return xdpe1e3g6a_fw_command(bus, addr, XDPE1E_FW_CMD_OTP_CONFIG_STORE, tx, NULL, 0);
 }
@@ -1286,7 +1286,7 @@ static bool xdpe1e_wait_upload_done(uint8_t bus, uint8_t addr, uint32_t soak_ms)
 	const uint32_t poll_ms = 50;
 	const uint32_t extra_ms = 1000;
 	uint32_t waited = 0;
-	uint8_t tx[4] = { 0, 0, 0, 0 };
+	const uint8_t tx[4] = { 0, 0, 0, 0 };
 	uint8_t rx[4] = { 0 };
 
 	k_msleep(soak_ms);

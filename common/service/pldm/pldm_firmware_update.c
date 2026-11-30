@@ -347,9 +347,8 @@ uint8_t pldm_vr_update(void *fw_update_param)
 			  ARRAY_SIZE(KEYWORD_VR_XDPE1E3G6A) - 1)) {
 		if (!xdpe1e3g6a_fwupdate(p->bus, p->addr, hex_buff, fw_update_cfg.image_size))
 			goto exit;
-	}
-	else if (!strncmp(p->comp_version_str, KEYWORD_VR_XDPE1EE496A,
-			  ARRAY_SIZE(KEYWORD_VR_XDPE1EE496A) - 1)) {
+	} else if (!strncmp(p->comp_version_str, KEYWORD_VR_XDPE1EE496A,
+			    ARRAY_SIZE(KEYWORD_VR_XDPE1EE496A) - 1)) {
 		if (!xdpe1e496a_fwupdate(p->bus, p->addr, hex_buff, fw_update_cfg.image_size))
 			goto exit;
 	}
