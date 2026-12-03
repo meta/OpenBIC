@@ -275,6 +275,11 @@ void set_power_capping_handler(struct k_work *work_item)
 	plat_set_power_capping_command(POWER_CAPPING_INDEX_HC, &set_value_HC, false);
 	plat_set_power_capping_command(POWER_CAPPING_INDEX_LC, &set_value_LC, false);
 	// LOG_DBG("Power capping set HC: %d, LC: %d", set_value_HC, set_value_LC);
+
+	// Apply the new cap immediately instead of waiting for the next PVDD
+	// sample (up to interval_ms, default 10ms). Re-run the comparator now so the
+	// CPLD LC/HC pins reflect the new thresholds against the latest average.
+	power_capping_comparator_handler();
 }
 
 void set_power_capping_switch_handler(struct k_work *work_item)
