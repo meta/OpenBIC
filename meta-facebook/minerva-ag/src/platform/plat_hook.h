@@ -374,5 +374,6 @@ bool power_capping_rail_name_get(uint8_t rail, uint8_t **name);
 bool power_capping_rail_enum_get(uint8_t *name, uint8_t *num);
 bool plat_set_power_capping_command(uint8_t rail, uint16_t *set_value, bool is_perm);
 bool plat_get_power_capping_command(uint8_t rail, uint16_t *set_value);
+void power_capping_comparator_handler(void);
 
 #endif
