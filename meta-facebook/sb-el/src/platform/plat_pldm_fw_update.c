@@ -1041,7 +1041,7 @@ uint8_t pldm_clk_eeprom_update(void *fw_update_param)
 uint8_t pldm_post_clk_u618_update(void *fw_update_param)
 {
 	CHECK_NULL_ARG_WITH_RETURN(fw_update_param, 1);
-	pldm_fw_update_param_t *p = (pldm_fw_update_param_t *)fw_update_param;
+	const pldm_fw_update_param_t *p = (const pldm_fw_update_param_t *)fw_update_param;
 
 	int ret;
 	int result = 0;
@@ -1198,7 +1198,7 @@ static uint8_t pldm_post_clk_rc210xx_update(void *fw_update_param, uint8_t bus, 
 					    const char *name)
 {
 	CHECK_NULL_ARG_WITH_RETURN(fw_update_param, 1);
-	pldm_fw_update_param_t *p = (pldm_fw_update_param_t *)fw_update_param;
+	const pldm_fw_update_param_t *p = (const pldm_fw_update_param_t *)fw_update_param;
 
 	int ret = gpio_get(U695_EN_R);
 	if (ret < 0) {

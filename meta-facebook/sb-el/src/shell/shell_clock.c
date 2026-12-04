@@ -217,12 +217,8 @@ void cmd_get_clock(const struct shell *shell, size_t argc, char **argv)
 		return;
 	}
 
-	for (int i = 0; i < read_len; i++) {
-		if (i == 0)
-			shell_print(shell, "Byte%d = 0x%x", i + 1, i2c_msg.data[i]);
-		else
-			shell_print(shell, "Byte%d = 0x%x", i + 1, i2c_msg.data[i]);
-	}
+	for (int i = 0; i < read_len; i++)
+		shell_print(shell, "Byte%d = 0x%x", i + 1, i2c_msg.data[i]);
 
 	return;
 }
