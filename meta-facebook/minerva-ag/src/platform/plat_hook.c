@@ -276,10 +276,7 @@ bool post_ubc_read(sensor_cfg *cfg, void *args, int *reading)
 #define EEPROM_MAX_WRITE_TIME 5 // the BR24G512 eeprom max write time is 3.5 ms
 #define AEGIS_CPLD_ADDR (0x4C >> 1)
 #define VR_PRE_READ_ARG(idx)                                                                       \
-	{ .mutex = vr_mutex + idx, .vr_page = 0x0 },                                               \
-	{                                                                                          \
-		.mutex = vr_mutex + idx, .vr_page = 0x1                                            \
-	}
+	{ .mutex = vr_mutex + idx, .vr_page = 0x0 }, { .mutex = vr_mutex + idx, .vr_page = 0x1 }
 
 vr_pre_proc_arg vr_pre_read_args[] = {
 	{ .mutex = vr_mutex + 0, .vr_page = 0x0 },  { .mutex = vr_mutex + 0, .vr_page = 0x1 },
@@ -528,6 +525,16 @@ void *vr_mutex_get(enum VR_INDEX_E vr_index)
 	return vr_mutex + vr_index;
 }
 
+/* The framework skips post_vr_read when this hook fails, so publish the failure here. */
+static void publish_p0v85_pre_read_failure(sensor_cfg *cfg)
+{
+	if (cfg->num != VR_ASIC_P0V85_PVDD_PWR_W)
+		return;
+
+	cfg->cache_status = PLDM_SENSOR_FAILED;
+	update_plat_power_capping_table();
+}
+
 bool pre_vr_read(sensor_cfg *cfg, void *args)
 {
 	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
@@ -542,6 +549,7 @@ bool pre_vr_read(sensor_cfg *cfg, void *args)
 		LOG_DBG("%x l %p", cfg->num, pre_proc_args->mutex);
 		if (k_mutex_lock(pre_proc_args->mutex, K_MSEC(VR_MUTEX_LOCK_TIMEOUT_MS))) {
 			LOG_ERR("pre_vr_read, mutex lock fail");
+			publish_p0v85_pre_read_failure(cfg);
 			return false;
 		}
 	}
@@ -555,6 +563,7 @@ bool pre_vr_read(sensor_cfg *cfg, void *args)
 	if (i2c_master_write(&msg, retry)) {
 		k_mutex_unlock(pre_proc_args->mutex);
 		LOG_ERR("pre_vr_read, set page fail");
+		publish_p0v85_pre_read_failure(cfg);
 		return false;
 	}
 	return true;
@@ -666,6 +675,10 @@ bool post_vr_read(sensor_cfg *cfg, void *args, int *const reading)
 				ath_vdd_polling_counter = 0;
 				power_capping_comparator_handler();
 			}
+		}
+	} else {
+		if (cfg->num == VR_ASIC_P0V85_PVDD_PWR_W) {
+			update_plat_power_capping_table();
 		}
 	}
 
