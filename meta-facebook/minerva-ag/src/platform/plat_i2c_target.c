@@ -968,6 +968,26 @@ static bool command_reply_data_handle(void *arg)
 				}
 				data->target_rd_msg.msg_length = 1;
 			} break;
+			case SENSOR_READING_0_REG:
+			case SENSOR_READING_1_REG:
+			case SENSOR_READING_2_REG:
+			case SENSOR_READING_3_REG: {
+				// Indexed single-sensor read: a 2-byte write [page_reg, sbi_off]
+				// returns one sensor_entry (5B). The 1-byte-write path still
+				// returns the whole page, so existing readers are unaffected.
+				uint8_t sbi_off = data->target_wr_msg.msg[1];
+				const plat_sensor_reading *page =
+					sensor_reading_table[reg_offset - SENSOR_READING_0_REG];
+				if (page == NULL || sbi_off > page->max_sbi_off) {
+					data->target_rd_msg.msg_length = 1;
+					data->target_rd_msg.msg[0] = 0xFF;
+				} else {
+					data->target_rd_msg.msg_length = sizeof(sensor_entry);
+					memcpy(data->target_rd_msg.msg,
+					       &page->sensor_entries[sbi_off],
+					       sizeof(sensor_entry));
+				}
+			} break;
 			default:
 				LOG_ERR("Unknown reg offset: 0x%02x", reg_offset);
 				data->target_rd_msg.msg_length = 1;
