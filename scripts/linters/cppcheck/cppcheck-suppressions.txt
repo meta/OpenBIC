@@ -28,3 +28,7 @@ normalCheckLevelMaxBranches
 // The __weak platform hooks and helpers defined in this file make cppcheck
 // treat their result checks as constant; platforms override the hooks.
 knownConditionTrueFalse:common/service/pldm/pldm_firmware_update.c
+
+// pal_is_time_to_poll() is a __weak hook that always returns true by default;
+// platforms override it, so the poll-time check is not actually constant.
+knownConditionTrueFalse:common/service/sensor/sensor.c
