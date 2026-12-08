@@ -152,7 +152,9 @@ void init_board_stage(void)
 
 void init_tmp_vendor_type(void)
 {
-	sensor_cfg *cfg = get_sensor_cfg_by_sensor_id(SENSOR_NUM_ASIC_ZORA00_TEMP_C);
+	const sensor_cfg *cfg = get_sensor_cfg_by_sensor_id(SENSOR_NUM_ASIC_ZORA00_TEMP_C);
+	CHECK_NULL_ARG(cfg);
+
 	I2C_MSG i2c_msg = { 0 };
 	uint8_t retry = 5;
 	i2c_msg.bus = cfg->port;

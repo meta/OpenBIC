@@ -861,9 +861,7 @@ bool post_common_sensor_read(sensor_cfg *cfg, void *args, int *const reading)
 	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
 	ARG_UNUSED(args);
 
-	uint8_t sensor_number = cfg->num;
-	if (!post_sensor_reading_hook_func(sensor_number))
-		return false;
+	post_sensor_reading_hook_func(cfg->num);
 	return true;
 }
 
@@ -873,8 +871,7 @@ bool post_tmp_read(sensor_cfg *cfg, void *args, int *const reading)
 {
 	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
 
-	if (!post_common_sensor_read(cfg, args, reading))
-		return false;
+	post_common_sensor_read(cfg, args, reading);
 
 	if (reading && plat_thermal_is_open(cfg->num)) {
 		cfg->cache_status = SENSOR_OPEN_CIRCUIT;
