@@ -80,7 +80,7 @@ static int gpio_access_cfg(const struct shell *shell, int gpio_idx, enum GPIO_AC
 		return 1;
 	}
 
-	if (gpio_idx >= GPIO_CFG_SIZE || gpio_idx < 0) {
+	if (gpio_idx >= TOTAL_GPIO_NUM || gpio_idx < 0) {
 		shell_error(shell, "gpio_access_cfg - gpio index out of bound!");
 		return 1;
 	}
@@ -266,8 +266,9 @@ void cmd_gpio_cfg_list_all(const struct shell *shell, size_t argc, char **argv)
 	if (argc == 2)
 		key_word = argv[1];
 
-	for (int gpio_idx = 0; gpio_idx < GPIO_CFG_SIZE; gpio_idx++) {
-		if (key_word && !strstr(gpio_name[gpio_idx], key_word))
+	for (int gpio_idx = 0; gpio_idx < TOTAL_GPIO_NUM; gpio_idx++) {
+		/* GPIO_CFG_SIZE is shared by platforms with different GPIO counts. */
+		if (key_word && (!gpio_name[gpio_idx] || !strstr(gpio_name[gpio_idx], key_word)))
 			continue;
 		gpio_access_cfg(shell, gpio_idx, GPIO_READ, NULL);
 	}
