@@ -1,0 +1,10 @@
+<map id="cmd_arke_power_cycle" name="cmd_arke_power_cycle">
+<area shape="rect" id="node1" title=" " alt="" coords="5,64,164,91"/>
+<area shape="rect" id="node2" href="$shell__arke__power_8c.html#aee360003ec9794d292863616e7b6fe42" title=" " alt="" coords="222,5,357,32"/>
+<area shape="rect" id="node7" href="$sb-el_2src_2platform_2plat__pldm__sensor_8c.html#ad8cda89d14c5606d61daff590b8b5459" title=" " alt="" coords="218,57,361,98"/>
+<area shape="rect" id="node8" href="$sb-el_2src_2platform_2plat__isr_8c.html#a584f775279ee228b885f704faf706f73" title=" " alt="" coords="212,123,367,149"/>
+<area shape="rect" id="node3" href="$sb-el_2src_2platform_2plat__cpld_8c.html#a5de87122b83dfeeda681f4f3d927038f" title=" " alt="" coords="415,5,524,32"/>
+<area shape="rect" id="node4" href="$minerva-ag_2src_2platform_2plat__isr_8c.html#a99dfe1bff0c2df0fa9632a165a6fcd3f" title=" " alt="" coords="572,5,675,32"/>
+<area shape="rect" id="node5" href="$hal__i2c_8c.html#a044cf163a5942b056d4a4feb0c056e9e" title=" " alt="" coords="723,5,844,32"/>
+<area shape="rect" id="node6" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="892,5,1035,32"/>
+</map>
