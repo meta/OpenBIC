@@ -1,0 +1,361 @@
+&twd0 {
+	status = "disabled";
+};
+
+&adc0 {
+    status = "disabled";
+};
+
+&uart0 {
+	status = "okay";
+	current-speed = <57600>;
+};
+
+&uart1 {
+ status = "disabled";
+};
+
+&i2c1a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c1b {
+    status = "disabled";
+};
+
+&i2c2a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+	scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c3a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+	scllt = <65>;
+    sclht = <60>;
+	status = "okay";
+};
+
+&i2c4a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c4b {
+    status = "disabled";
+};
+
+&i2c5a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c6a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+	scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+	multi-master = <1>;
+	wait_free_time = <1000>;
+};
+
+&i2c6b {
+    status = "disabled";
+};
+
+&i2c7a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c8a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c9a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c10a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&i2c11a {
+    clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+    status = "okay";
+};
+
+&i2c12a {
+	clock-frequency = <I2C_BITRATE_FAST>;
+    scllt = <65>;
+	sclht = <60>;
+	status = "okay";
+};
+
+&spip1 {
+    status = "okay";
+};
+
+&usbd0 {
+    status = "disabled";
+};
+
+&jtag1 {
+    status = "disabled";
+};
+
+&peci0 {
+    status = "disabled";
+};
+
+&espi0 {
+    status = "disabled";
+};
+
+&kcs1 {
+    status = "disabled";
+};
+
+&kcs2 {
+    status = "disabled";
+};
+
+&kcs3 {
+    status = "disabled";
+};
+
+&kcs4 {
+    status = "disabled";
+};
+
+&spi_fiu0 {
+    status = "okay";
+    pinctrl-0 = < &pinctrl_shd_spi_default>;
+};
+
+&spi_fiu0_cs1 {
+	status = "okay";
+    spi-max-buswidth = < 1 >;
+    spi-max-frequency = < 24000000 >;
+    re-init-support;
+};
+
+&pcc {
+       clock-frequency = <DT_FREQ_M(96)>; /* OFMCLK runs at 96MHz */
+       core-prescaler = <1>; /* CORE_CLK runs at 96MHz */
+       apb1-prescaler = <8>; /* APB1_CLK runs at 12MHz */
+       apb2-prescaler = <1>; /* APB2_CLK runs at 96MHz */
+       apb3-prescaler = <1>; /* APB3_CLK runs at 96MHz */
+       fiu-prescaler = <4>; /* FIU_CLK runs at 24MHz */
+};
+
+&pwm1 {
+    status = "disabled";
+};
+
+&pwm2 {
+    status = "disabled";
+};
+
+&pwm4 {
+    status = "disabled";
+};
+
+&pwm5 {
+    status = "disabled";
+};
+
+&pwm6 {
+    status = "okay";
+};
+
+&gpio7 {
+    label = "GPIO_7";
+};
+
+/* IOX1: SGPIO_0_CLK(A7)/SGPIO_0_DI(B7)/SGPIO_0_DO(B11)/SGPIO_0_LD(C11) */
+&sgpio0 {
+    status = "okay";
+    nuvoton,bus-freq = <12000000>;
+};
+
+/* sgpio0_0 ~ sgpio0_7: output bits 0-63, sgpio0_8 ~ sgpio0_f: input bits 0-63 */
+&sgpio0_0 {
+    status = "okay";
+};
+
+&sgpio0_1 {
+    status = "okay";
+};
+
+&sgpio0_2 {
+    status = "okay";
+};
+
+&sgpio0_3 {
+    status = "okay";
+};
+
+&sgpio0_4 {
+    status = "okay";
+};
+
+&sgpio0_5 {
+    status = "okay";
+};
+
+&sgpio0_6 {
+    status = "okay";
+};
+
+&sgpio0_7 {
+    status = "okay";
+};
+
+&sgpio0_8 {
+    status = "okay";
+};
+
+&sgpio0_9 {
+    status = "okay";
+};
+
+&sgpio0_a {
+    status = "okay";
+};
+
+&sgpio0_b {
+    status = "okay";
+};
+
+&sgpio0_c {
+    status = "okay";
+};
+
+&sgpio0_d {
+    status = "okay";
+};
+
+&sgpio0_e {
+    status = "okay";
+};
+
+&sgpio0_f {
+    status = "okay";
+};
+
+/* IOX2: SGPIO_1_CLK(C4)/SGPIO_1_DI(D4)/SGPIO_1_DO(D5)/SGPIO_1_LD(C5) */
+&sgpio1 {
+    status = "okay";
+    nuvoton,bus-freq = <12000000>;
+};
+
+/* sgpio1_0 ~ sgpio1_7: output bits 0-63, sgpio1_8 ~ sgpio1_f: input bits 0-63 */
+&sgpio1_0 {
+    status = "okay";
+};
+
+&sgpio1_1 {
+    status = "okay";
+};
+
+&sgpio1_2 {
+    status = "okay";
+};
+
+&sgpio1_3 {
+    status = "okay";
+};
+
+&sgpio1_4 {
+    status = "okay";
+};
+
+&sgpio1_5 {
+    status = "okay";
+};
+
+&sgpio1_6 {
+    status = "okay";
+};
+
+&sgpio1_7 {
+    status = "okay";
+};
+
+&sgpio1_8 {
+    status = "okay";
+};
+
+&sgpio1_9 {
+    status = "okay";
+};
+
+&sgpio1_a {
+    status = "okay";
+};
+
+&sgpio1_b {
+    status = "okay";
+};
+
+&sgpio1_c {
+    status = "okay";
+};
+
+&sgpio1_d {
+    status = "okay";
+};
+
+&sgpio1_e {
+    status = "okay";
+};
+
+&sgpio1_f {
+    status = "okay";
+};
+
+&i3c0 {
+	status = "disabled";
+};
+
+&i3c1 {
+	status = "disabled";
+};
+
+&i3c2 {
+	status = "disabled";
+};
+
+&i3c3 {
+	status = "disabled";
+};
+
+&i3c4 {
+    status = "disabled";
+};
+
+&i3c5 {
+	status = "disabled";
+};
