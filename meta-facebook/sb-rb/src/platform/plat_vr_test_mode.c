@@ -474,15 +474,12 @@ void vr_test_mode_enable(bool onoff)
 		// if set to test mode, set divider enable
 		uint16_t action = 0;
 		uint16_t div_en = 0;
-		if (vr_test_mode_flag == true) {
+		if (vr_test_mode_flag) {
 			action = NO_ACTION;
 			div_en = DISABLE;
-		} else if (vr_test_mode_flag == false) {
+		} else {
 			action = LATCH_OFF;
 			div_en = ENABLE;
-		} else {
-			LOG_ERR("MPS test mode setting flag error! flag: %d", vr_test_mode_flag);
-			return;
 		}
 		for (uint8_t i = 0; i <= VR_RAIL_E_ASIC_P0V85_MEDHA1_VDD; i++) {
 			// set ovp2 action to no action

@@ -71,11 +71,11 @@ bool set_user_settings_svs_flag_to_eeprom(void *user_settings, uint8_t data_leng
 
 	return true;
 }
-bool get_user_settings_svs_flag_from_eeprom(void *svs_flag_user_settings, uint8_t data_length)
+bool get_user_settings_svs_flag_from_eeprom(void *user_settings, uint8_t data_length)
 {
-	CHECK_NULL_ARG_WITH_RETURN(svs_flag_user_settings, false);
+	CHECK_NULL_ARG_WITH_RETURN(user_settings, false);
 
-	if (!plat_eeprom_read(SVS_FLAG_USER_SETTINGS_OFFSET, svs_flag_user_settings, data_length)) {
+	if (!plat_eeprom_read(SVS_FLAG_USER_SETTINGS_OFFSET, user_settings, data_length)) {
 		LOG_ERR("Failed to write svs_flag to eeprom");
 		return false;
 	}
