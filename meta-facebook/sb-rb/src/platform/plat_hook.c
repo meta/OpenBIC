@@ -239,41 +239,41 @@ bool post_iris_sensor_read(sensor_cfg *cfg, void *args, int *reading)
 		memcpy(iris_temp_data, priv->temp, ASIC_MONITOR_TEMP_REG_LEN);
 		*reading = iris_temp_data[1];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA0_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA0_REMOTE_TEMP_C:
 		*reading = iris_temp_data[2];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA1_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA1_REMOTE_TEMP_C:
 		*reading = iris_temp_data[3];
 		break;
-	case SENSOR_NUM_IRIS_OWLE_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_OWL_E_REMOTE_TEMP_C:
 		*reading = iris_temp_data[4];
 		break;
-	case SENSOR_NUM_IRIS_OWLW_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_OWL_W_REMOTE_TEMP_C:
 		*reading = iris_temp_data[5];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA0_HBM0_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA0_HBM0_REMOTE_TEMP_C:
 		memcpy(iris_hbm_temp_data, priv->hbm_temp, ASIC_MONITOR_HBM_TEMP_REG_LEN);
 		*reading = iris_hbm_temp_data[1];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA0_HBM1_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA0_HBM1_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[2];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA0_HBM2_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA0_HBM2_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[3];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA0_HBM3_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA0_HBM3_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[4];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA1_HBM0_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA1_HBM0_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[5];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA1_HBM1_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA1_HBM1_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[6];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA1_HBM2_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA1_HBM2_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[7];
 		break;
-	case SENSOR_NUM_IRIS_HEDHA1_HBM3_REMOTE_TEMP_C:
+	case SENSOR_NUM_IRIS_MEDHA1_HBM3_REMOTE_TEMP_C:
 		*reading = iris_hbm_temp_data[8];
 		break;
 	default:
@@ -740,8 +740,9 @@ err:
 	return ret;
 }
 
-struct vr_vout_user_settings voltage_command_get = { 0 };
+vr_vout_user_settings_struct voltage_command_get = { 0 };
 struct vr_vout_offset vr_offset_init = { 0 };
+vr_vout_user_settings_struct vr_vout_user_settings = { 0 };
 vr_vout_range_user_settings_struct vout_range_user_settings = { 0 };
 bool plat_set_vout_command(uint8_t rail, uint16_t *millivolt, bool is_perm)
 {
@@ -789,6 +790,15 @@ bool plat_set_vout_command(uint8_t rail, uint16_t *millivolt, bool is_perm)
 	default:
 		LOG_ERR("Unsupport VR type(%x)", cfg->type);
 		goto err;
+	}
+
+	if (is_perm) {
+		vr_vout_user_settings.vout[rail] = setting_millivolt;
+		if (!set_user_settings_vr_vout_to_eeprom(&vr_vout_user_settings,
+							 sizeof(vr_vout_user_settings))) {
+			LOG_ERR("set user settings vr vout to eeprom failed");
+			goto err;
+		}
 	}
 
 	voltage_command_get.vout[rail] = setting_millivolt;
@@ -1994,9 +2004,20 @@ uint8_t get_svs_flag()
 	return svs_flag;
 }
 
-void set_svs_flag(uint8_t flag)
+bool set_svs_flag(uint8_t flag, bool is_perm)
 {
 	svs_flag = flag;
+
+	if (is_perm) {
+		svs_flag_user_settings.svs_flag_user_setting_value = (svs_flag ? 0x01 : 0x00);
+
+		if (!set_user_settings_svs_flag_to_eeprom(&svs_flag_user_settings,
+							  sizeof(svs_flag_user_settings))) {
+			LOG_ERR("Failed to write svs_flag to eeprom error");
+			return false;
+		}
+	}
+	return true;
 }
 static uint8_t svs_asic_voltage_flag = 1; // 1: enable, 0: block
 uint8_t get_svs_asic_voltage_flag()
@@ -2037,6 +2058,7 @@ bool plat_get_get_vout_offset(uint8_t rail, uint16_t *vout_offset)
 		LOG_ERR("Failed to get sensor config for sensor 0x%x", sensor_id);
 		return false;
 	}
+	vr_pre_proc_arg *pre_proc_args = (vr_pre_proc_arg *)cfg->pre_sensor_read_args;
 
 	if (cfg->pre_sensor_read_hook) {
 		if (!cfg->pre_sensor_read_hook(cfg, cfg->pre_sensor_read_args)) {
@@ -2049,6 +2071,12 @@ bool plat_get_get_vout_offset(uint8_t rail, uint16_t *vout_offset)
 	case sensor_dev_mp29816a:
 		if (!mp29816a_get_vout_offset(cfg, vout_offset)) {
 			LOG_ERR("The VR MPS29816a vout setting failed");
+			goto err;
+		}
+		break;
+	case sensor_dev_mp2971:
+		if (!mp2971_get_vout_offset(cfg, pre_proc_args->vr_page, vout_offset)) {
+			LOG_ERR("The VR MPS2971 vout setting failed");
 			goto err;
 		}
 		break;
@@ -2074,11 +2102,12 @@ err:
 }
 bool vr_vout_offset_get_init(void)
 {
-	for (int i = 0; i < VR_RAIL_E_ASIC_P0V9_OWL_E_TRVDD; i++) {
+	for (int i = 0; i < VR_RAIL_E_P3V3_OSFP_VOLT_V; i++) {
 		uint16_t vout_offset = 0;
 		if (!plat_get_get_vout_offset(i, &vout_offset)) {
 			LOG_ERR("Can't find vout default by rail index: %d", i);
-			return false;
+			vr_offset_init.vout_offset[i] = 0;
+			continue;
 		}
 		vr_offset_init.vout_offset[i] = vout_offset;
 		LOG_INF("init rail %d, vout_offset = 0x%04x", i, vout_offset);
@@ -2089,7 +2118,7 @@ bool voltage_offset_get(uint8_t rail, uint16_t *vout_offset)
 {
 	CHECK_NULL_ARG_WITH_RETURN(vout_offset, false);
 
-	if (rail >= VR_RAIL_E_ASIC_P0V9_OWL_E_TRVDD) {
+	if (rail >= VR_RAIL_E_P3V3_OSFP_VOLT_V) {
 		LOG_ERR("invalid rail %d", rail);
 		return false;
 	}
@@ -2099,12 +2128,6 @@ bool voltage_offset_get(uint8_t rail, uint16_t *vout_offset)
 }
 bool plat_ubc_otw_otp_init(void)
 {
-	uint8_t rev = get_board_rev_id();
-	if (rev != REV_ID_EVT2) {
-		LOG_INF("ubc otw/otp init: skip (board_rev=%u, need=%u)", rev, REV_ID_EVT2);
-		return true;
-	}
-
 	uint8_t ubc_module = get_ubc_module();
 
 	switch (ubc_module) {
@@ -2127,36 +2150,77 @@ bool plat_ubc_otw_otp_init(void)
 			uint8_t bus = cfg->port;
 			uint8_t addr = cfg->target_addr;
 
-			uint8_t write_data[2] = { 0 };
+			uint8_t read_data[2] = { 0 };
+			const uint8_t otw_expect[2] = { 0x76, 0x00 };
+			const uint8_t otp_expect[2] = { 0x7D, 0x00 };
+			bool need_set_otw = false;
+			bool need_set_otp = false;
+			bool otw_write_ok = true;
+			bool otp_write_ok = true;
 
-			/* remove protection: reg 0x10 = 0x00 */
-			write_data[0] = 0x00;
+			if (!plat_i2c_read(bus, addr, 0x51, read_data, 2)) {
+				LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): read 0x51 failed", id,
+					bus, addr);
+				continue;
+			}
+			need_set_otw =
+				(read_data[0] != otw_expect[0]) || (read_data[1] != otw_expect[1]);
 
-			if (!plat_i2c_write(bus, addr, 0x10, &write_data[0], 1)) {
+			if (!plat_i2c_read(bus, addr, 0x4F, read_data, 2)) {
+				LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): read 0x4F failed", id,
+					bus, addr);
+				continue;
+			}
+			need_set_otp =
+				(read_data[0] != otp_expect[0]) || (read_data[1] != otp_expect[1]);
+
+			if (!need_set_otw && !need_set_otp) {
+				LOG_INF("UBC(id=0x%02X bus=%u addr=0x%02X): OTW/OTP already matched, skip",
+					id, bus, addr);
+				continue;
+			}
+
+			/* remove protection before programming OTP/OTW registers */
+			uint8_t unlock = 0x00;
+			if (!plat_i2c_write(bus, addr, 0x10, &unlock, 1)) {
 				LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): write 0x10 failed", id,
 					bus, addr);
 				continue;
 			}
 
-			/* set OWL/OTW: reg 0x51 = 0x76 0x00 */
-			write_data[0] = 0x76;
-			write_data[1] = 0x00;
+			if (need_set_otw) {
+				uint8_t write_data[2] = { otw_expect[0], otw_expect[1] };
+				if (!plat_i2c_write(bus, addr, 0x51, write_data, 2)) {
+					LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): write 0x51 failed",
+						id, bus, addr);
+					otw_write_ok = false;
+				}
+			}
 
-			if (!plat_i2c_write(bus, addr, 0x51, write_data, 2)) {
-				LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): write 0x51 failed", id,
-					bus, addr);
+			if (need_set_otp) {
+				uint8_t write_data[2] = { otp_expect[0], otp_expect[1] };
+				if (!plat_i2c_write(bus, addr, 0x4F, write_data, 2)) {
+					LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): write 0x4F failed",
+						id, bus, addr);
+					otp_write_ok = false;
+				}
+			}
+
+			if (!otw_write_ok || !otp_write_ok) {
+				LOG_WRN("UBC(id=0x%02X bus=%u addr=0x%02X): OTW%s OTP%s", id, bus,
+					addr,
+					need_set_otw ?
+						(otw_write_ok ? " updated" : " update failed") :
+						" kept",
+					need_set_otp ?
+						(otp_write_ok ? " updated" : " update failed") :
+						" kept");
 				continue;
 			}
 
-			/* set OFL/OTP: reg 0x4F = 0x7D 0x00 */
-			write_data[0] = 0x7D;
-			write_data[1] = 0x00;
-
-			if (!plat_i2c_write(bus, addr, 0x4F, write_data, 2)) {
-				LOG_ERR("UBC(id=0x%02X bus=%u addr=0x%02X): write 0x4F failed", id,
-					bus, addr);
-				continue;
-			}
+			LOG_INF("UBC(id=0x%02X bus=%u addr=0x%02X): OTW%s OTP%s", id, bus, addr,
+				need_set_otw ? " updated" : " kept",
+				need_set_otp ? " updated" : " kept");
 		}
 		break;
 	}

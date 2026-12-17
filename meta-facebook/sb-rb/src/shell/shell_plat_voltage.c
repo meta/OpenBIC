@@ -64,10 +64,7 @@ static int cmd_voltage_get_all(const struct shell *shell, size_t argc, char **ar
 
 static int cmd_voltage_set(const struct shell *shell, size_t argc, char **argv)
 {
-	if (!get_vr_test_mode_flag()) {
-		shell_warn(shell, "This command is only for VR test mode");
-		return -1;
-	}
+	bool is_perm = false;
 
 	/* is_ubc_enabled_delayed_enabled() is to wait for all VR to be enabled  */
 	/* (gpio_get(FM_PLD_UBC_EN_R) == GPIO_HIGH) is to shut down polling immediately when UBC is disabled */
@@ -77,8 +74,12 @@ static int cmd_voltage_set(const struct shell *shell, size_t argc, char **argv)
 	}
 
 	if (argc >= 4) {
-		shell_error(shell, "voltage set <voltage-rail> <new-voltage>");
-		return -1;
+		if (!strcmp(argv[3], "perm")) {
+			is_perm = true;
+		} else {
+			shell_error(shell, "The last argument must be <perm>");
+			return -1;
+		}
 	}
 
 	/* covert rail string to enum */
@@ -89,6 +90,18 @@ static int cmd_voltage_set(const struct shell *shell, size_t argc, char **argv)
 	}
 
 	uint16_t millivolt = strtol(argv[2], NULL, 0);
+
+	/* Apply SVS offset if enabled */
+	uint8_t svs_flag = get_svs_flag();
+	if (svs_flag) {
+		uint16_t vout_offset = 0;
+		if (voltage_offset_get(rail, &vout_offset)) {
+			millivolt += vout_offset;
+		} else {
+			shell_warn(shell, "SVS enabled but failed to get voltage offset");
+		}
+	}
+
 	uint16_t vout_max_millivolt = vout_range_user_settings.change_vout_max[rail];
 	uint16_t vout_min_millivolt = vout_range_user_settings.change_vout_min[rail];
 	if (millivolt < vout_min_millivolt || millivolt > vout_max_millivolt) {
@@ -110,7 +123,7 @@ static int cmd_voltage_set(const struct shell *shell, size_t argc, char **argv)
 		return 0;
 	}
 
-	if (!plat_set_vout_command(rail, &millivolt, false)) {
+	if (!plat_set_vout_command(rail, &millivolt, is_perm)) {
 		shell_error(shell, "Can't set vout by rail index: %d", rail);
 		return -1;
 	}
@@ -139,8 +152,19 @@ static void cmd_svs_flag_get(const struct shell *shell, size_t argc, char **argv
 
 static void cmd_svs_flag_set(const struct shell *shell, size_t argc, char **argv)
 {
+	bool is_perm = false;
+
+	if (argc >= 3) {
+		if (!strcmp(argv[2], "perm")) {
+			is_perm = true;
+		} else {
+			shell_error(shell, "The last argument must be <perm>");
+			return;
+		}
+	}
+
 	if (argc < 2) {
-		shell_error(shell, "Usage: set voltage offset <0/1>");
+		shell_error(shell, "Usage: set voltage offset <0/1> [perm]");
 		return;
 	}
 
@@ -151,25 +175,37 @@ static void cmd_svs_flag_set(const struct shell *shell, size_t argc, char **argv
 			    svs_flag);
 		return;
 	}
-	set_svs_flag(svs_flag);
-	shell_print(shell, "voltage offset(1:enable, 0:disable): %d", svs_flag);
+	if (!set_svs_flag(svs_flag, is_perm)) {
+		shell_error(shell, "Can't set voltage offset=%d", svs_flag);
+		return;
+	}
+	shell_print(shell, "voltage offset(1:enable, 0:disable): %d, %svolatile\n", svs_flag,
+		    (argc == 3) ? "non-" : "");
 }
 
 void cmd_get_medha_vout_offset(const struct shell *shell, size_t argc, char **argv)
 {
 	uint16_t vout_offset_value = 0;
-	if (!voltage_offset_get(VR_RAIL_E_ASIC_P0V85_MEDHA0_VDD, &vout_offset_value)) {
-		shell_error(shell, "Failed to get medha0 vout offset");
-		return;
-	}
-	shell_print(shell, "Medha0 vout offset: %d mV", vout_offset_value);
+	uint8_t *rail_name = NULL;
 
-	vout_offset_value = 0;
-	if (!voltage_offset_get(VR_RAIL_E_ASIC_P0V85_MEDHA1_VDD, &vout_offset_value)) {
-		shell_error(shell, "Failed to get medha1 vout offset");
-		return;
+	shell_print(shell, "  id|rail_name                               |vout_offset(mV)");
+
+	/* Print all rail vout offsets from VR_RAIL_E_ASIC_P0V85_MEDHA0_VDD to VR_RAIL_E_ASIC_P0V75_OWL_W_TRVDD */
+	for (int i = VR_RAIL_E_ASIC_P0V85_MEDHA0_VDD; i <= VR_RAIL_E_ASIC_P0V75_OWL_W_TRVDD; i++) {
+		vout_offset_value = 0;
+		if (!voltage_offset_get((uint8_t)i, &vout_offset_value)) {
+			shell_warn(shell, "Failed to get vout offset for rail index: %d", i);
+			continue;
+		}
+
+		rail_name = NULL;
+		if (!vr_rail_name_get((uint8_t)i, &rail_name)) {
+			shell_warn(shell, "Failed to get rail name for index: %d", i);
+			continue;
+		}
+
+		shell_print(shell, "%4d|%-40s|%4d", i, rail_name, vout_offset_value);
 	}
-	shell_print(shell, "Medha1 vout offset: %d mV", vout_offset_value);
 }
 
 void cmd_svs_asic_voltage_set(const struct shell *shell, size_t argc, char **argv)
@@ -204,7 +240,8 @@ SHELL_STATIC_SUBCMD_SET_CREATE(sub_voltage_get_cmds,
 			       SHELL_SUBCMD_SET_END);
 
 SHELL_STATIC_SUBCMD_SET_CREATE(sub_svs_cmds, SHELL_CMD(get, NULL, "get svs flag", cmd_svs_flag_get),
-			       SHELL_CMD(set, NULL, "set svs flag <0/1>", cmd_svs_flag_set),
+			       SHELL_CMD_ARG(set, NULL, "set svs flag <0/1> [perm]",
+					     cmd_svs_flag_set, 2, 1),
 			       SHELL_SUBCMD_SET_END);
 
 SHELL_STATIC_SUBCMD_SET_CREATE(sub_svs_asic_voltage,
