@@ -261,8 +261,8 @@ uint8_t check_sensor_type(uint8_t sensor_num)
 	return MAX_SENSOR_THREAD_ID;
 }
 
-#define ARKE_REMOTE_TEMP_SENSOR(sensor_num, reg)                                             \
-	{                                                                                     \
+#define ARKE_REMOTE_TEMP_SENSOR(sensor_num, reg)                                                   \
+	{                                                                                          \
 		.pdr_numeric_sensor = {                                                         \
 			.pdr_common_header = { .record_handle = 0,                                \
 					       .PDR_header_version = 1,                            \
@@ -288,7 +288,7 @@ uint8_t check_sensor_type(uint8_t sensor_num)
 				     .access_checker = is_arke_smbus_access,                       \
 				     .sample_count = SAMPLE_COUNT_DEFAULT,                         \
 				     .cache_status = PLDM_SENSOR_INITIALIZING,                     \
-				     .post_sensor_read_hook = post_arke_sensor_read },             \
+				     .post_sensor_read_hook = post_arke_sensor_read },  \
 	}
 
 #define TMP_LOCAL_TEMP_SENSOR(sensor_num, sensor_port, sensor_addr)                                \

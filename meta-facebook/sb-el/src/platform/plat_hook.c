@@ -52,7 +52,7 @@ bool post_arke_sensor_read(sensor_cfg *cfg, void *args, int *reading)
 	CHECK_NULL_ARG_WITH_RETURN(reading, false);
 	ARG_UNUSED(args);
 
-	arke_smbus_priv_data_t *priv = (arke_smbus_priv_data_t *)cfg->priv_data;
+	const arke_smbus_priv_data_t *priv = (const arke_smbus_priv_data_t *)cfg->priv_data;
 	if (!priv)
 		return false;
 
