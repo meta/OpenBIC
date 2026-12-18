@@ -159,6 +159,8 @@ const char *const sensor_type_name[] = {
 	sensor_name_to_num(iris_smbus)
 	sensor_name_to_num(rsm3514e)
 	sensor_name_to_num(xdpe1e3g6a)
+	sensor_name_to_num(arke_smbus)
+	sensor_name_to_num(virtual_device)
 };
 // clang-format on
 
@@ -183,7 +185,9 @@ SENSOR_DRIVE_INIT_DECLARE(isl28022);
 #ifndef DISABLE_PEX89000
 SENSOR_DRIVE_INIT_DECLARE(pex89000);
 #endif
+#ifndef DISABLE_INTEL_PECI
 SENSOR_DRIVE_INIT_DECLARE(intel_peci);
+#endif
 #ifndef DISABLE_PCH
 SENSOR_DRIVE_INIT_DECLARE(pch);
 #endif
@@ -416,6 +420,12 @@ SENSOR_DRIVE_INIT_DECLARE(rsm3514e);
 #ifdef ENABLE_xdpe1e3g6a
 SENSOR_DRIVE_INIT_DECLARE(xdpe1e3g6a);
 #endif
+#ifdef ENABLE_ARKE_SMBUS
+SENSOR_DRIVE_INIT_DECLARE(arke_smbus);
+#endif
+#ifdef ENABLE_VIRTUAL_DEVICE
+SENSOR_DRIVE_INIT_DECLARE(virtual_device);
+#endif
 
 // The sequence needs to same with SENSOR_DEV ID
 sensor_drive_api sensor_drive_tbl[] = {
@@ -429,7 +439,11 @@ sensor_drive_api sensor_drive_tbl[] = {
 #else
 	SENSOR_DRIVE_TYPE_UNUSE(ast_adc),
 #endif
+#ifndef DISABLE_INTEL_PECI
 	SENSOR_DRIVE_TYPE_INIT_MAP(intel_peci),
+#else
+	SENSOR_DRIVE_TYPE_UNUSE(intel_peci),
+#endif
 #ifndef DISABLE_ISL69259
 	SENSOR_DRIVE_TYPE_INIT_MAP(isl69259),
 #else
@@ -847,6 +861,16 @@ sensor_drive_api sensor_drive_tbl[] = {
 	SENSOR_DRIVE_TYPE_INIT_MAP(xdpe1e3g6a),
 #else
 	SENSOR_DRIVE_TYPE_UNUSE(xdpe1e3g6a),
+#endif
+#ifdef ENABLE_ARKE_SMBUS
+	SENSOR_DRIVE_TYPE_INIT_MAP(arke_smbus),
+#else
+	SENSOR_DRIVE_TYPE_UNUSE(arke_smbus),
+#endif
+#ifdef ENABLE_VIRTUAL_DEVICE
+	SENSOR_DRIVE_TYPE_INIT_MAP(virtual_device),
+#else
+	SENSOR_DRIVE_TYPE_UNUSE(virtual_device),
 #endif
 };
 

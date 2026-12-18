@@ -29,7 +29,9 @@
 #include "plat_gpio.h"
 // #include "shell_plat_average_power.h"
 #include "plat_power_capping.h"
+#include "plat_pldm_fw_update.h"
 #include "ina238.h"
+#include "arke_smbus.h"
 
 LOG_MODULE_REGISTER(plat_pldm_sensor);
 
@@ -244,8 +246,79 @@ uint8_t check_sensor_type(uint8_t sensor_num)
 	if (sensor_num <= SENSOR_NUM_P3V3_OSFP_PWR_W)
 		return EVB_SENSOR_THREAD_ID;
 
+	/* ARKE SMBus temperature sensors */
+	if (sensor_num <= SENSOR_NUM_ARKE_NUWA1_HBM3_REMOTE_TEMP_C)
+		return TEMP_SENSOR_THREAD_ID;
+
+	/* TMP432 / EMC1413 local temperature sensors */
+	if (sensor_num <= SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C)
+		return TEMP_SENSOR_THREAD_ID;
+
+	/* ADC-backed virtual current sensors */
+	if (sensor_num <= SENSOR_NUM_ASIC_IMON_NUWA1_VDD_CURR_A)
+		return VR_SENSOR_THREAD_ID;
+
 	return MAX_SENSOR_THREAD_ID;
 }
+
+#define ARKE_REMOTE_TEMP_SENSOR(sensor_num, reg)                                                   \
+	{                                                                                          \
+		.pdr_numeric_sensor = {                                                         \
+			.pdr_common_header = { .record_handle = 0,                                \
+					       .PDR_header_version = 1,                            \
+					       .PDR_type = PLDM_NUMERIC_SENSOR_PDR },              \
+			.sensor_id = sensor_num,                                                    \
+			.entity_instance_number = sensor_num,                                      \
+			.sensor_auxiliary_names_pdr = 1,                                           \
+			.base_unit = 0x02,                                                         \
+			.unit_modifier = -3,                                                       \
+			.sensor_data_size = 0x04,                                                  \
+			.resolution = 1,                                                           \
+			.supported_thresholds = UP_THRESHOLD_CRIT | UP_THRESHOLD_WARN,              \
+			.update_interval = UPDATE_INTERVAL_1S,                                     \
+			.range_field_format = 0x04,                                                \
+			.warning_high = 90000,                                                     \
+			.critical_high = 95000,                                                    \
+		},                                                                                \
+		.pldm_sensor_cfg = { .num = sensor_num,                                         \
+				     .type = sensor_dev_arke_smbus,                               \
+				     .port = I2C_BUS12,                                           \
+				     .target_addr = ARKE_SMBUS_ADDR,                              \
+				     .offset = reg,                                                \
+				     .access_checker = is_arke_smbus_access,                       \
+				     .sample_count = SAMPLE_COUNT_DEFAULT,                         \
+				     .cache_status = PLDM_SENSOR_INITIALIZING,                     \
+				     .post_sensor_read_hook = post_arke_sensor_read },  \
+	}
+
+#define TMP_LOCAL_TEMP_SENSOR(sensor_num, sensor_port, sensor_addr)                                \
+	{                                                                                          \
+		.pdr_numeric_sensor = {                                                         \
+			.pdr_common_header = { .record_handle = 0,                                \
+					       .PDR_header_version = 1,                            \
+					       .PDR_type = PLDM_NUMERIC_SENSOR_PDR },              \
+			.sensor_id = sensor_num,                                                    \
+			.entity_instance_number = sensor_num,                                      \
+			.sensor_auxiliary_names_pdr = 1,                                           \
+			.base_unit = 0x02,                                                         \
+			.unit_modifier = -3,                                                       \
+			.sensor_data_size = 0x04,                                                  \
+			.resolution = 1,                                                           \
+			.supported_thresholds = UP_THRESHOLD_CRIT,                                 \
+			.update_interval = UPDATE_INTERVAL_1S,                                     \
+			.range_field_format = 0x04,                                                \
+			.critical_high = 95000,                                                    \
+		},                                                                                \
+		.pldm_sensor_cfg = { .num = sensor_num,                                         \
+				     .type = sensor_dev_tmp431,                                     \
+				     .port = sensor_port,                                           \
+				     .target_addr = sensor_addr,                                    \
+				     .offset = TMP431_LOCAL_TEMPERATRUE,                             \
+				     .access_checker = is_temp_access,                               \
+				     .sample_count = SAMPLE_COUNT_DEFAULT,                           \
+				     .cache_status = PLDM_SENSOR_INITIALIZING,                       \
+				     .post_sensor_read_hook = post_tmp_read },  \
+	}
 
 // clang-format off
 pldm_sensor_info plat_pldm_sensor_temp_table[] = {
@@ -1008,7 +1081,67 @@ pldm_sensor_info plat_pldm_sensor_temp_table[] = {
 			.post_sensor_read_hook = post_tmp_read,
 		},
 	},
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_HAMSA_REMOTE_TEMP_C, ASIC_MONITOR_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA0_REMOTE_TEMP_C, ASIC_MONITOR_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA1_REMOTE_TEMP_C, ASIC_MONITOR_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_OWL_E_REMOTE_TEMP_C, ASIC_MONITOR_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_OWL_W_REMOTE_TEMP_C, ASIC_MONITOR_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA0_HBM0_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA0_HBM1_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA0_HBM2_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA0_HBM3_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA1_HBM0_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA1_HBM1_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA1_HBM2_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	ARKE_REMOTE_TEMP_SENSOR(SENSOR_NUM_ARKE_NUWA1_HBM3_REMOTE_TEMP_C,
+				ASIC_MONITOR_HBM_TEMP_REG),
+	TMP_LOCAL_TEMP_SENSOR(SENSOR_NUM_ASIC_NUWA1_LOCAL_TEMP_C, I2C_BUS2,
+			      ASIC_NUWA1_SENSOR0_ADDR),
+	TMP_LOCAL_TEMP_SENSOR(SENSOR_NUM_ASIC_HAMSA_LOCAL_TEMP_C, I2C_BUS2,
+			      ASIC_HAMSA_CRM_ADDR),
+	TMP_LOCAL_TEMP_SENSOR(SENSOR_NUM_ASIC_NUWA0_LOCAL_TEMP_C, I2C_BUS3,
+			      ASIC_NUWA0_SENSOR0_ADDR),
+	TMP_LOCAL_TEMP_SENSOR(SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C, I2C_BUS3, ASIC_OWL_W_ADDR),
 };
+
+#undef ARKE_REMOTE_TEMP_SENSOR
+#undef TMP_LOCAL_TEMP_SENSOR
+
+#define ADC_CURRENT_SENSOR(sensor_num)                                                        \
+	{                                                                                      \
+		.pdr_numeric_sensor = {                                                          \
+			.pdr_common_header = { .record_handle = 0,                                 \
+					       .PDR_header_version = 1,                             \
+					       .PDR_type = PLDM_NUMERIC_SENSOR_PDR },               \
+			.sensor_id = sensor_num,                                                     \
+			.entity_instance_number = sensor_num,                                       \
+			.sensor_auxiliary_names_pdr = 1,                                            \
+			.base_unit = 0x06,                                                          \
+			.unit_modifier = -3,                                                        \
+			.sensor_data_size = 0x04,                                                   \
+			.resolution = 1,                                                            \
+			.supported_thresholds = UP_THRESHOLD_CRIT,                                  \
+			.update_interval = UPDATE_INTERVAL_1S,                                      \
+			.range_field_format = 0x04,                                                 \
+			.critical_high = 1420000,                                                   \
+		},                                                                                 \
+		.pldm_sensor_cfg = { .num = sensor_num,                                          \
+				     .type = sensor_dev_virtual_device,                             \
+				     .port = I2C_BUS1,                                             \
+				     .target_addr = 0,                                             \
+				     .offset = PMBUS_READ_IOUT,                                    \
+				     .access_checker = is_adc_access,                               \
+				     .sample_count = SAMPLE_COUNT_DEFAULT,                           \
+				     .cache_status = PLDM_SENSOR_INITIALIZING,                       \
+				     .post_sensor_read_hook = post_adc_sensor_read },                 \
+	}
 
 pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 	{
@@ -2861,7 +2994,7 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			120000, //uint32_t critical_high;
+			1000000, //uint32_t critical_high;
 			-50000, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
@@ -7275,6 +7408,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			.post_sensor_read_args = &vr_pre_read_args[VR_INDEX_E_6 * 2 + 1],
 		},
 	},
+	ADC_CURRENT_SENSOR(SENSOR_NUM_ASIC_IMON_NUWA0_VDD_CURR_A),
+	ADC_CURRENT_SENSOR(SENSOR_NUM_ASIC_IMON_NUWA1_VDD_CURR_A),
 	{
 		{
 			// SENSOR_NUM_PDB1_VOLT_VBUS_A
@@ -7416,6 +7551,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 		},
 	},
 };
+
+#undef ADC_CURRENT_SENSOR
 
 pldm_sensor_info plat_pldm_sensor_quick_vr_table[] = {
 	{
@@ -8996,7 +9133,56 @@ pldm_sensor_info plat_pldm_sensor_evb_table[] = {
 	},
 };
 
+#define ARKE_REMOTE_TEMP_AUX_NAME(sensor_num, sensor_name)                         \
+	{                                                                           \
+		.pdr_common_header = { .PDR_header_version = 1,                       \
+				       .PDR_type = PLDM_SENSOR_AUXILIARY_NAMES_PDR },  \
+		.sensor_id = sensor_num,                                                \
+		.sensor_count = 1,                                                      \
+		.nameStringCount = 1,                                                   \
+		.nameLanguageTag = "en",                                               \
+		.sensorName = u##sensor_name,                                           \
+	}
+
 PDR_sensor_auxiliary_names plat_pdr_sensor_aux_names_table[] = {
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_IMON_NUWA0_VDD_CURR_A,
+				  "ASIC_IMON_NUWA0_VDD_CURR_A"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_IMON_NUWA1_VDD_CURR_A,
+				  "ASIC_IMON_NUWA1_VDD_CURR_A"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_NUWA1_LOCAL_TEMP_C,
+				  "ASIC_NUWA1_LOCAL_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_HAMSA_LOCAL_TEMP_C,
+				  "ASIC_HAMSA_LOCAL_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_NUWA0_LOCAL_TEMP_C,
+				  "ASIC_NUWA0_LOCAL_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C,
+				  "ASIC_OWL_LOCAL_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_HAMSA_REMOTE_TEMP_C,
+				  "ARKE_HAMSA_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA0_REMOTE_TEMP_C,
+				  "ARKE_NUWA0_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA1_REMOTE_TEMP_C,
+				  "ARKE_NUWA1_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_OWL_E_REMOTE_TEMP_C,
+				  "ARKE_OWL_E_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_OWL_W_REMOTE_TEMP_C,
+				  "ARKE_OWL_W_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA0_HBM0_REMOTE_TEMP_C,
+				  "ARKE_NUWA0_HBM0_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA0_HBM1_REMOTE_TEMP_C,
+				  "ARKE_NUWA0_HBM1_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA0_HBM2_REMOTE_TEMP_C,
+				  "ARKE_NUWA0_HBM2_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA0_HBM3_REMOTE_TEMP_C,
+				  "ARKE_NUWA0_HBM3_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA1_HBM0_REMOTE_TEMP_C,
+				  "ARKE_NUWA1_HBM0_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA1_HBM1_REMOTE_TEMP_C,
+				  "ARKE_NUWA1_HBM1_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA1_HBM2_REMOTE_TEMP_C,
+				  "ARKE_NUWA1_HBM2_REMOTE_TEMP_C"),
+	ARKE_REMOTE_TEMP_AUX_NAME(SENSOR_NUM_ARKE_NUWA1_HBM3_REMOTE_TEMP_C,
+				  "ARKE_NUWA1_HBM3_REMOTE_TEMP_C"),
 	{
 		{
 			.record_handle = 0x00000000,
@@ -10864,7 +11050,7 @@ uint32_t plat_get_pdr_size(uint8_t pdr_type)
 		break;
 	case PLDM_SENSOR_AUXILIARY_NAMES_PDR:
 		total_size = ARRAY_SIZE(plat_pdr_sensor_aux_names_table);
-		if (get_board_rev_id() >= REV_ID_EVT1B)
+		if (get_board_rev_id() >= REV_ID_EVT1B_FAB2)
 			total_size += ARRAY_SIZE(plat_ina238_pdr_sensor_aux_names_table);
 		if (get_asic_board_id() == ASIC_BOARD_ID_EVB)
 			total_size += ARRAY_SIZE(plat_evb_pdr_sensor_aux_names_table);
@@ -10913,13 +11099,13 @@ int plat_pldm_sensor_get_sensor_count(int thread_id)
 		break;
 	case VR_SENSOR_THREAD_ID:
 		count = ARRAY_SIZE(plat_pldm_sensor_vr_table);
-		if (get_board_rev_id() == REV_ID_EVT1A) {
+		if (get_board_rev_id() == REV_ID_EVT1A_FAB1) {
 			count -= 2;
 		}
 		break;
 	case QUICK_VR_SENSOR_THREAD_ID:
 		count = ARRAY_SIZE(plat_pldm_sensor_quick_vr_table);
-		if (get_board_rev_id() == REV_ID_EVT1A)
+		if (get_board_rev_id() == REV_ID_EVT1A_FAB1)
 			count -= 1;
 		break;
 	case UBC_SENSOR_THREAD_ID:
@@ -11004,7 +11190,7 @@ void plat_load_aux_sensor_names_pdr_table(
 
 	offset += ARRAY_SIZE(plat_pdr_sensor_aux_names_table);
 
-	if (get_board_rev_id() >= REV_ID_EVT1B) {
+	if (get_board_rev_id() >= REV_ID_EVT1B_FAB2) {
 		memcpy(&aux_sensor_name_table[offset], plat_ina238_pdr_sensor_aux_names_table,
 		       sizeof(plat_ina238_pdr_sensor_aux_names_table));
 
@@ -11204,7 +11390,7 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 		tmp_module, vr_module);
 	// Sensor check version
 	if (asic_board_id == ASIC_BOARD_ID_EVB || asic_board_id == ASIC_BOARD_ID_ELECTRA) {
-		if (board_rev_id >= REV_ID_EVT2)
+		if (board_rev_id >= REV_ID_EVT2_FAB2)
 			vr_change_mode = FAB2_1ND_MPS;
 		if (tmp_module == TMP_MODULE_EMC1413) {
 			LOG_WRN("change TMP address to EMC1413");
@@ -11212,7 +11398,7 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 		}
 		if (vr_module == VR_MODULE_RNS) {
 			LOG_WRN("change VR address to RNS");
-			if (board_rev_id >= REV_ID_EVT2)
+			if (board_rev_id >= REV_ID_EVT2_FAB2)
 				vr_change_mode = FAB2_2ND_RNS;
 			else
 			vr_change_mode = FAB1_2ND_RNS;
@@ -11238,9 +11424,12 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 		for (uint8_t j = 0; j < tmp_count; j++) {
 			uint8_t num = tmp_table[j].pldm_sensor_cfg.num;
 
-			/* only update sensors 4..11 */
-			if (num < SENSOR_NUM_ASIC_NUWA0_SENSOR0_TEMP_C ||
-			    num > SENSOR_NUM_ASIC_HAMSA_LS_TEMP_C) {
+			bool is_remote_tmp = num >= SENSOR_NUM_ASIC_NUWA0_SENSOR0_TEMP_C &&
+					     num <= SENSOR_NUM_ASIC_HAMSA_LS_TEMP_C;
+			bool is_local_tmp = num >= SENSOR_NUM_ASIC_NUWA1_LOCAL_TEMP_C &&
+					    num <= SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C;
+
+			if (!is_remote_tmp && !is_local_tmp) {
 				continue;
 			}
 
@@ -11251,6 +11440,9 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 				}
 				else if (tmp_table[j].pldm_sensor_cfg.offset == TMP432_REMOTE_TEMPERATRUE_2) {
 					tmp_table[j].pldm_sensor_cfg.offset = EMC1413_REMOTE_TEMPERATRUE_2;
+				}
+				else if (tmp_table[j].pldm_sensor_cfg.offset == TMP431_LOCAL_TEMPERATRUE) {
+					tmp_table[j].pldm_sensor_cfg.offset = EMC1413_LOCAL_TEMPERATRUE;
 				}
 			} else {
 				/* default (old tmp432) or other types if needed */
@@ -11279,10 +11471,13 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 		if (count < 0)
 			return;
 		// change INA238(EVT1B and later) address regardless of VR vendor
-		if (board_rev_id >= REV_ID_EVT1B)
+		if (board_rev_id >= REV_ID_EVT1B_FAB2)
 			ina238_addr = get_ina238_addr();
 
 		for (uint8_t j = 0; j < count; j++) {
+			if (vr_table[j].pldm_sensor_cfg.type == sensor_dev_virtual_device)
+				continue;
+
 			uint8_t num = vr_table[j].pldm_sensor_cfg.num;
 
 			if (num == SENSOR_NUM_PDB1_VOLT_VBUS_A ||
@@ -11331,24 +11526,16 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 	case UBC_MODULE_DELTA:
 		LOG_INF("No need to change UBC type, DELTA is the default");
 		break;
-	case UBC_MODULE_MPS:
-		ubc_change_type = sensor_dev_mpc12109;
-		LOG_WRN("change UBC type to MPS");
-		break;
-	case UBC_MODULE_FLEX:
-		ubc_change_type = sensor_dev_bmr313;
-		LOG_WRN("change UBC type to FLEX");
-		break;
 	case UBC_MODULE_LUXSHARE:
 		ubc_change_type = sensor_dev_lx6301;
 		LOG_WRN("change UBC type to LUXSHARE");
 		break;
+	case UBC_MODULE_MPS:
+	case UBC_MODULE_FLEX:
 	case UBC_MODULE_CYNTEX:
-		// To Do
-		break;
 	case UBC_MODULE_UNKNOWN:
 	default:
-		LOG_WRN("unknown UBC module, keep default UBC type");
+		LOG_WRN("unsupported UBC module(%u), use DELTA type", ubc_module);
 		break;
 	}
 
@@ -11387,7 +11574,7 @@ void refresh_fab2_mps_nuwa_addr(void)
 {
 	uint8_t board_id = get_asic_board_id();
 	if ((board_id != ASIC_BOARD_ID_EVB && board_id != ASIC_BOARD_ID_ELECTRA) ||
-	    get_board_rev_id() < REV_ID_EVT2 || get_vr_module() != VR_MODULE_MPS){
+	    get_board_rev_id() < REV_ID_EVT2_FAB2 || get_vr_module() != VR_MODULE_MPS){
 			set_plat_vr_change_done_flag(true);
 		return;
 		}
@@ -11560,6 +11747,13 @@ bool is_temp_access(uint8_t cfg_idx)
 		get_plat_sensor_polling_enable_flag() && is_update_state_idle());
 }
 
+bool is_arke_smbus_access(uint8_t sensor_num)
+{
+	return (is_dc_access(sensor_num) && get_plat_sensor_temp_polling_enable_flag() &&
+		get_plat_sensor_polling_enable_flag() && is_update_state_idle() &&
+		gpio_get(I3C_ELECTRA_ALERT_R_N) == GPIO_LOW);
+}
+
 bool is_vr_access(uint8_t sensor_num)
 {
 	if (get_plat_sensor_one_step_enable_flag() == ONE_STEP_POWER_MAGIC_NUMBER) {
@@ -11570,6 +11764,20 @@ bool is_vr_access(uint8_t sensor_num)
 		return (is_dc_access(sensor_num) && get_plat_sensor_vr_polling_enable_flag() &&
 			get_plat_sensor_polling_enable_flag() && is_update_state_idle() && get_plat_vr_change_done_flag());
 	}
+}
+
+bool is_adc_access(uint8_t sensor_num)
+{
+	if (get_power_capping_source() != CAPPING_SOURCE_ADC)
+		return false;
+
+	if (get_plat_sensor_one_step_enable_flag() == ONE_STEP_POWER_MAGIC_NUMBER) {
+		return get_plat_sensor_vr_polling_enable_flag() &&
+		       get_plat_sensor_polling_enable_flag() && is_update_state_idle();
+	}
+
+	return is_dc_access(sensor_num) && get_plat_sensor_vr_polling_enable_flag() &&
+	       get_plat_sensor_polling_enable_flag() && is_update_state_idle();
 }
 
 // uint32_t plat_pldm_sensor_get_quick_vr_poll_interval()
@@ -11867,14 +12075,27 @@ void quick_sensor_poll_handler(void *arug0, void *arug1, void *arug2)
 	int quick_sensor_poll_interval_ms = 30;
 	uint8_t ot_warning_poll_count = 0;
 	uint8_t cycle_counter = 0;
+	int count = 0;
 
 	while (1) {
+		count++;
 		if (is_mb_dc_on() == false || !get_plat_sensor_polling_enable_flag())
 			cycle_counter = 5; //dc off will sleep 1000ms, 5*1000ms = 5s
 		else
 			cycle_counter = 167; // 167*30ms = 5s
+		if (count >= cycle_counter) {
+			count = 0;
+			get_fw_version_boot0_from_asic();
+			uint32_t asic_version = plat_get_image_version(BOOT0_HAMSA) & 0xFFFFFF;
+
+			if (asic_version != 0 && asic_version != 0xFFFFFF)
+				gpio_set(I3C_ELECTRA_ALERT_R_N, GPIO_LOW);
+			else
+				gpio_set(I3C_ELECTRA_ALERT_R_N, GPIO_HIGH);
+		}
 		//check dc on/off and polling enable/disable
-		if (is_mb_dc_on() == false || !get_plat_sensor_polling_enable_flag()) {
+		if (is_mb_dc_on() == false || !get_plat_sensor_polling_enable_flag() ||
+		    (get_sensor_poll_enable_flag() == false)) {
 			ot_warning_poll_count = 0;
 			//dc is off, sleep 1 second
 			k_msleep(1000);

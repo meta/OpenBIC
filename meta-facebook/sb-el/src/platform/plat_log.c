@@ -405,7 +405,7 @@ bool plat_get_extend_error_data(uint16_t error_code, uint8_t *data)
 
 	switch (error_code & 0xFF00) {
 	case CLOCK_APLL_UNLOCK_EVENT_CAUSE: {
-		if (!clock_get_error_data(CLOCK_APLL_UNLOCK_EVENT_CAUSE, data)) {
+		if (!clock_get_error_data(error_code, data)) {
 			LOG_ERR("Failed to get clock APLL unlock error data");
 			return false;
 		}
@@ -758,5 +758,55 @@ void packaged_bmc_log(uint8_t event_type, uint8_t event_data_1, uint8_t event_da
 		LOG_ERR("Failed to send msg to bmc, event_type: 0x%x, event data: 0x%x 0x%x 0x%x\n",
 			to_bmc_sel_msg.event_type, to_bmc_sel_msg.event_data_1,
 			to_bmc_sel_msg.event_data_2, to_bmc_sel_msg.event_data_3);
+	}
+}
+void check_rns_vr_cml_status(void)
+{
+	if (get_vr_module() != VR_MODULE_RNS)
+		return;
+
+	k_msleep(2000);
+
+	for (uint8_t rail = 0; rail < VR_RAIL_E_P3V3_OSFP_VOLT_V; rail++) {
+		uint16_t cml_status = 0;
+		uint16_t status_word = 0;
+
+		if (!plat_get_vr_status(rail, VR_STAUS_E_STATUS_CML, &cml_status)) {
+			LOG_ERR("Failed to get VR[%d] CML status(0x7E)", rail);
+			continue;
+		}
+
+		/* STATUS_CML is clear, nothing to do. */
+		if (cml_status == 0)
+			continue;
+
+		LOG_WRN("VR[%d] CML status(0x7E) asserted: 0x%02x", rail, cml_status);
+
+		if (!plat_get_vr_status(rail, VR_STAUS_E_STATUS_WORD, &status_word)) {
+			LOG_ERR("Failed to get VR[%d] status word(0x79)", rail);
+			continue;
+		}
+
+		/* Ignore bits 6, 7, 9, 10, and 11. Clear only a standalone CML fault. */
+		if ((status_word & 0xF13F) != 0x0002)
+			continue;
+
+		if (!plat_clear_vr_status(rail)) {
+			LOG_ERR("Failed to clear VR[%d] status", rail);
+			continue;
+		}
+
+		uint16_t cml_status_after_clear = 0;
+		if (!plat_get_vr_status(rail, VR_STAUS_E_STATUS_CML, &cml_status_after_clear)) {
+			LOG_ERR("Failed to read back VR[%d] CML status(0x7E) after clear", rail);
+			continue;
+		}
+
+		if (cml_status_after_clear != 0) {
+			LOG_WRN("VR[%d] CML status(0x7E) still asserted after clear: 0x%02x", rail,
+				cml_status_after_clear);
+		} else {
+			LOG_INF("VR[%d] CML status(0x7E) cleared successfully", rail);
+		}
 	}
 }

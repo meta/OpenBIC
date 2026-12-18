@@ -26,6 +26,7 @@
 #include "raa229140a.h"
 #include "tmp431.h"
 #include "emc1413.h"
+#include "arke_smbus.h"
 #include "plat_gpio.h"
 #include "pldm_sensor.h"
 #include "plat_hook.h"
@@ -38,8 +39,109 @@
 #include "plat_class.h"
 #include "plat_util.h"
 #include "shell_plat_average_power.h"
+#include "plat_adc.h"
 
 LOG_MODULE_REGISTER(plat_hook);
+
+static uint8_t arke_temp_data[ASIC_MONITOR_TEMP_REG_LEN];
+static uint8_t arke_hbm_temp_data[ASIC_MONITOR_HBM_TEMP_REG_LEN];
+
+bool post_arke_sensor_read(sensor_cfg *cfg, void *args, int *reading)
+{
+	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
+	CHECK_NULL_ARG_WITH_RETURN(reading, false);
+	ARG_UNUSED(args);
+
+	const arke_smbus_priv_data_t *priv = (const arke_smbus_priv_data_t *)cfg->priv_data;
+	if (!priv)
+		return false;
+
+	switch (cfg->num) {
+	case SENSOR_NUM_ARKE_HAMSA_REMOTE_TEMP_C:
+		memcpy(arke_temp_data, priv->temp, sizeof(arke_temp_data));
+		*reading = arke_temp_data[1];
+		break;
+	case SENSOR_NUM_ARKE_NUWA0_REMOTE_TEMP_C:
+		*reading = arke_temp_data[2];
+		break;
+	case SENSOR_NUM_ARKE_NUWA1_REMOTE_TEMP_C:
+		*reading = arke_temp_data[3];
+		break;
+	case SENSOR_NUM_ARKE_OWL_E_REMOTE_TEMP_C:
+		*reading = arke_temp_data[4];
+		break;
+	case SENSOR_NUM_ARKE_OWL_W_REMOTE_TEMP_C:
+		*reading = arke_temp_data[5];
+		break;
+	case SENSOR_NUM_ARKE_NUWA0_HBM0_REMOTE_TEMP_C:
+		memcpy(arke_hbm_temp_data, priv->hbm_temp, sizeof(arke_hbm_temp_data));
+		*reading = arke_hbm_temp_data[1];
+		break;
+	case SENSOR_NUM_ARKE_NUWA0_HBM1_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[2];
+		break;
+	case SENSOR_NUM_ARKE_NUWA0_HBM2_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[3];
+		break;
+	case SENSOR_NUM_ARKE_NUWA0_HBM3_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[4];
+		break;
+	case SENSOR_NUM_ARKE_NUWA1_HBM0_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[5];
+		break;
+	case SENSOR_NUM_ARKE_NUWA1_HBM1_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[6];
+		break;
+	case SENSOR_NUM_ARKE_NUWA1_HBM2_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[7];
+		break;
+	case SENSOR_NUM_ARKE_NUWA1_HBM3_REMOTE_TEMP_C:
+		*reading = arke_hbm_temp_data[8];
+		break;
+	default:
+		return false;
+	}
+
+	if (*reading < 0 || *reading > 150) {
+		cfg->cache_status = PLDM_SENSOR_UNAVAILABLE;
+		return false;
+	}
+	return true;
+}
+
+bool post_adc_sensor_read(sensor_cfg *cfg, void *args, int *reading)
+{
+	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
+	CHECK_NULL_ARG_WITH_RETURN(reading, false);
+	ARG_UNUSED(args);
+
+	float vref = 0;
+	float val = 0;
+	sensor_val *sval = (sensor_val *)reading;
+	uint8_t adc_type = get_adc_type();
+
+	if (adc_type == ADI_AD4058)
+		vref = get_ad4058_vref();
+	else if (adc_type == TIC_ADS7066)
+		vref = get_ads7066_vref();
+	else {
+		LOG_ERR("invalid adc type %d", adc_type);
+		return false;
+	}
+
+	if (cfg->num == SENSOR_NUM_ASIC_IMON_NUWA0_VDD_CURR_A)
+		val = adc_raw_v_to_apms(get_adc_averge_val(ADC_IDX_NUWA0_2), vref);
+	else if (cfg->num == SENSOR_NUM_ASIC_IMON_NUWA1_VDD_CURR_A)
+		val = adc_raw_v_to_apms(get_adc_averge_val(ADC_IDX_NUWA1_2), vref);
+	else
+		return false;
+
+	sval->integer = val;
+	sval->fraction = (val - sval->integer) * 1000;
+	cfg->cache_status = SENSOR_READ_SUCCESS;
+
+	return true;
+}
 
 bool post_sensor_reading_hook_func(uint8_t sensor_number);
 
@@ -1130,6 +1232,10 @@ err:
 bool plat_get_vout_command(uint8_t rail, uint16_t *millivolt)
 {
 	CHECK_NULL_ARG_WITH_RETURN(millivolt, false);
+	if (rail >= VR_RAIL_E_MAX) {
+		LOG_ERR("invalid rail %d", rail);
+		return false;
+	}
 
 	bool ret = false;
 	uint8_t sensor_id = vr_rail_table[rail].sensor_id;
@@ -1216,10 +1322,16 @@ vr_vout_user_settings_struct vr_vout_user_settings = { 0 };
 vr_vout_range_user_settings_struct vout_range_user_settings = { 0 };
 vr_voffset_mmc_command_get_struct vr_voffset_mmc_command_get = { 0 };
 vr_voffset_mmc_user_settings_struct vr_voffset_mmc_user_settings = { 0 };
+svs_voltage_range_user_settings_struct svs_voltage_range_command_get = { 0 };
+svs_voltage_range_user_settings_struct svs_voltage_range_user_settings = { 0 };
 
 bool plat_set_vout_command(uint8_t rail, uint16_t *millivolt, bool is_perm)
 {
 	CHECK_NULL_ARG_WITH_RETURN(millivolt, false);
+	if (rail >= VR_RAIL_E_MAX) {
+		LOG_ERR("invalid rail %d", rail);
+		return false;
+	}
 
 	bool ret = false;
 	uint8_t sensor_id = vr_rail_table[rail].sensor_id;
@@ -1301,6 +1413,10 @@ err:
 bool plat_get_get_vout_offset(uint8_t rail, uint16_t *vout_offset)
 {
 	CHECK_NULL_ARG_WITH_RETURN(vout_offset, false);
+	if (rail >= VR_RAIL_E_MAX) {
+		LOG_ERR("invalid rail %d", rail);
+		return false;
+	}
 
 	bool ret = false;
 	uint8_t sensor_id = vr_rail_table[rail].sensor_id;
@@ -1988,6 +2104,10 @@ bool plat_get_vout_range(uint8_t rail, uint16_t *vout_max_millivolt, uint16_t *v
 bool plat_set_voffset_mmc_command(uint8_t rail, int16_t *millivolt, bool is_perm)
 {
 	CHECK_NULL_ARG_WITH_RETURN(millivolt, false);
+	if (rail >= VR_RAIL_E_MAX) {
+		LOG_ERR("invalid rail %d", rail);
+		return false;
+	}
 
 	bool ret = false;
 	uint8_t sensor_id = vr_rail_table[rail].sensor_id;

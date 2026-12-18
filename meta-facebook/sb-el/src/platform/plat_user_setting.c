@@ -89,6 +89,22 @@ temp_threshold_mapping_sensor temp_index_threshold_type_table[] = {
 	  "SB_EL_ASIC_HAMSA_LS_TEMP_LOW_LIM" },
 	{ ASIC_HAMSA_LS_HIGH_LIMIT, REMOTE_2_HIGH_LIMIT, SENSOR_NUM_ASIC_HAMSA_LS_TEMP_C,
 	  "SB_EL_ASIC_HAMSA_LS_TEMP_HIGH_LIM" },
+	{ ASIC_NUWA1_LOCAL_LOW_LIMIT, LOCAL_LOW_LIMIT, SENSOR_NUM_ASIC_NUWA1_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_NUWA1_LOCAL_TEMP_LOW_LIM" },
+	{ ASIC_NUWA1_LOCAL_HIGH_LIMIT, LOCAL_HIGH_LIMIT, SENSOR_NUM_ASIC_NUWA1_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_NUWA1_LOCAL_TEMP_HIGH_LIM" },
+	{ ASIC_HAMSA_LOCAL_LOW_LIMIT, LOCAL_LOW_LIMIT, SENSOR_NUM_ASIC_HAMSA_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_HAMSA_LOCAL_TEMP_LOW_LIM" },
+	{ ASIC_HAMSA_LOCAL_HIGH_LIMIT, LOCAL_HIGH_LIMIT, SENSOR_NUM_ASIC_HAMSA_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_HAMSA_LOCAL_TEMP_HIGH_LIM" },
+	{ ASIC_NUWA0_LOCAL_LOW_LIMIT, LOCAL_LOW_LIMIT, SENSOR_NUM_ASIC_NUWA0_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_NUWA0_LOCAL_TEMP_LOW_LIM" },
+	{ ASIC_NUWA0_LOCAL_HIGH_LIMIT, LOCAL_HIGH_LIMIT, SENSOR_NUM_ASIC_NUWA0_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_NUWA0_LOCAL_TEMP_HIGH_LIM" },
+	{ ASIC_OWL_LOCAL_LOW_LIMIT, LOCAL_LOW_LIMIT, SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_OWL_LOCAL_TEMP_LOW_LIM" },
+	{ ASIC_OWL_LOCAL_HIGH_LIMIT, LOCAL_HIGH_LIMIT, SENSOR_NUM_ASIC_OWL_LOCAL_TEMP_C,
+	  "SB_EL_ASIC_OWL_LOCAL_TEMP_HIGH_LIM" },
 };
 
 // temp
@@ -122,7 +138,9 @@ bool temp_threshold_default_settings_init(void)
 		if (i == ASIC_NUWA0_SENSOR0_HIGH_LIMIT || i == ASIC_NUWA0_SENSOR1_HIGH_LIMIT ||
 		    i == ASIC_NUWA1_SENSOR0_HIGH_LIMIT || i == ASIC_NUWA1_SENSOR1_HIGH_LIMIT ||
 		    i == ASIC_OWL_W_HIGH_LIMIT || i == ASIC_OWL_E_HIGH_LIMIT ||
-		    i == ASIC_HAMSA_CRM_HIGH_LIMIT || i == ASIC_HAMSA_LS_HIGH_LIMIT) {
+		    i == ASIC_HAMSA_CRM_HIGH_LIMIT || i == ASIC_HAMSA_LS_HIGH_LIMIT ||
+		    i == ASIC_NUWA1_LOCAL_HIGH_LIMIT || i == ASIC_HAMSA_LOCAL_HIGH_LIMIT ||
+		    i == ASIC_NUWA0_LOCAL_HIGH_LIMIT || i == ASIC_OWL_LOCAL_HIGH_LIMIT) {
 			temperature = 100000;
 		}
 		// set board temp threshold low to 0 degree
@@ -775,6 +793,35 @@ static bool svs_flag_user_settings_init(void)
 	return true;
 }
 
+static void svs_voltage_range_default_settings_init(void)
+{
+	for (int i = VR_RAIL_E_ASIC_P0V75_NUWA0_VDD; i <= VR_RAIL_E_ASIC_P0V75_NUWA1_VDD; i++) {
+		svs_voltage_range_command_get.vout_max[i] = 850;
+		svs_voltage_range_command_get.vout_min[i] = 750;
+	}
+}
+
+static bool svs_voltage_range_user_settings_init(void)
+{
+	if (!get_user_settings_svs_voltage_range_from_eeprom(
+		    &svs_voltage_range_user_settings, sizeof(svs_voltage_range_user_settings))) {
+		LOG_ERR("get svs_voltage_range user settings failed");
+		return false;
+	}
+
+	for (int i = VR_RAIL_E_ASIC_P0V75_NUWA0_VDD; i <= VR_RAIL_E_ASIC_P0V75_NUWA1_VDD; i++) {
+		if (svs_voltage_range_user_settings.vout_max[i] != UINT16_MAX &&
+		    svs_voltage_range_user_settings.vout_min[i] != UINT16_MAX) {
+			svs_voltage_range_command_get.vout_max[i] =
+				svs_voltage_range_user_settings.vout_max[i];
+			svs_voltage_range_command_get.vout_min[i] =
+				svs_voltage_range_user_settings.vout_min[i];
+		}
+	}
+
+	return true;
+}
+
 // vout
 bool get_user_settings_vr_vout_from_eeprom(void *user_settings, uint8_t data_length)
 {
@@ -784,6 +831,32 @@ bool get_user_settings_vr_vout_from_eeprom(void *user_settings, uint8_t data_len
 		LOG_ERR("Failed to read vout from eeprom");
 		return false;
 	}
+	return true;
+}
+
+bool get_user_settings_svs_voltage_range_from_eeprom(void *user_settings, uint8_t data_length)
+{
+	CHECK_NULL_ARG_WITH_RETURN(user_settings, false);
+
+	if (!plat_eeprom_read(SVS_VOLTAGE_RANGE_USER_SETTINGS_OFFSET, user_settings, data_length)) {
+		LOG_ERR("Failed to read svs_voltage_range from eeprom");
+		return false;
+	}
+
+	return true;
+}
+
+bool set_user_settings_svs_voltage_range_to_eeprom(void *user_settings, uint8_t data_length)
+{
+	CHECK_NULL_ARG_WITH_RETURN(user_settings, false);
+
+	if (!plat_eeprom_write(SVS_VOLTAGE_RANGE_USER_SETTINGS_OFFSET, user_settings,
+			       data_length)) {
+		LOG_ERR("svs_voltage_range failed to write eeprom");
+		return false;
+	}
+	k_msleep(EEPROM_MAX_WRITE_TIME);
+
 	return true;
 }
 
@@ -929,6 +1002,14 @@ bool perm_config_clear(void)
 		return false;
 	}
 
+	/* clear svs voltage range perm parameters */
+	memset(&svs_voltage_range_user_settings, 0xFF, sizeof(svs_voltage_range_user_settings));
+	if (!set_user_settings_svs_voltage_range_to_eeprom(
+		    &svs_voltage_range_user_settings, sizeof(svs_voltage_range_user_settings))) {
+		LOG_ERR("The perm_config clear failed");
+		return false;
+	}
+
 	return true;
 }
 
@@ -948,4 +1029,6 @@ void user_settings_init(void)
 	vr_vout_user_settings_init();
 	svs_flag_user_settings_init();
 	vr_voffset_mmc_user_settings_init();
+	svs_voltage_range_default_settings_init();
+	svs_voltage_range_user_settings_init();
 }
