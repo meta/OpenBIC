@@ -24,14 +24,9 @@ typedef struct {
 } astrid_step_on_t;
 
 #define PWRGD_LIST(...) .pwrgd_cnt = sizeof((uint8_t[]){ __VA_ARGS__ }), .pwrgd = { __VA_ARGS__ }
-#define STEP_ON(_name, ...)                                                                        \
-	{                                                                                          \
-		.name = _name, .active_low = false, PWRGD_LIST(__VA_ARGS__)                        \
-	}
+#define STEP_ON(_name, ...) { .name = _name, .active_low = false, PWRGD_LIST(__VA_ARGS__) }
 #define STEP_ON_NO_PWRGD(_name, _active_low)                                                       \
-	{                                                                                          \
-		.name = _name, .active_low = _active_low, .pwrgd_cnt = 0                           \
-	}
+	{ .name = _name, .active_low = _active_low, .pwrgd_cnt = 0 }
 
 /* Power-up order. Step i is CPLD reg (0x3B + i / 8) bit (7 - i % 8), 0x3B bit7 ~ 0x41 bit6. */
 // clang-format off

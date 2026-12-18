@@ -52,8 +52,6 @@ static uint8_t pldm_pre_bic_update(void *fw_update_param);
 static bool get_vr_fw_version(void *info_p, uint8_t *buf, uint8_t *len);
 static bool get_boot0_hamsa_fw_version(void *info_p, uint8_t *buf, uint8_t *len);
 
-const struct device *i2c_dev;
-
 /* BIC FW update function */
 static uint8_t pldm_pre_bic_update(void *fw_update_param)
 {
@@ -69,12 +67,18 @@ static uint8_t pldm_pre_bic_update(void *fw_update_param)
 //clang-format off
 #define VR_COMPONENT_DEF(comp_id)                                                                  \
 	{                                                                                          \
-		.enable = true, .comp_classification = COMP_CLASS_TYPE_DOWNSTREAM,                 \
-		.comp_identifier = comp_id, .comp_classification_index = 0x00,                     \
-		.pre_update_func = pldm_pre_vr_update, .update_func = pldm_vr_update,              \
-		.pos_update_func = pldm_post_vr_update, .inf = COMP_UPDATE_VIA_I2C,                \
-		.activate_method = COMP_ACT_AC_PWR_CYCLE, .self_act_func = NULL,                   \
-		.get_fw_version_fn = get_vr_fw_version, .self_apply_work_func = NULL,              \
+		.enable = true,                                                                    \
+		.comp_classification = COMP_CLASS_TYPE_DOWNSTREAM,                                 \
+		.comp_identifier = comp_id,                                                        \
+		.comp_classification_index = 0x00,                                                 \
+		.pre_update_func = pldm_pre_vr_update,                                             \
+		.update_func = pldm_vr_update,                                                     \
+		.pos_update_func = pldm_post_vr_update,                                            \
+		.inf = COMP_UPDATE_VIA_I2C,                                                        \
+		.activate_method = COMP_ACT_AC_PWR_CYCLE,                                          \
+		.self_act_func = NULL,                                                             \
+		.get_fw_version_fn = get_vr_fw_version,                                            \
+		.self_apply_work_func = NULL,                                                      \
 		.comp_version_str = NULL,                                                          \
 	}
 // clang-format on
@@ -161,7 +165,7 @@ static uint8_t pldm_post_vr_update(void *fw_update_param)
 {
 	CHECK_NULL_ARG_WITH_RETURN(fw_update_param, 1);
 
-	pldm_fw_update_param_t *p = (pldm_fw_update_param_t *)fw_update_param;
+	const pldm_fw_update_param_t *p = (const pldm_fw_update_param_t *)fw_update_param;
 	uint8_t sensor_id = 0;
 	char sensor_name[MAX_AUX_SENSOR_NAME_LEN] = { 0 };
 

@@ -178,8 +178,7 @@ bool post_ubc_read(sensor_cfg *cfg, void *args, int *const reading)
 {
 	CHECK_NULL_ARG_WITH_RETURN(cfg, false);
 
-	if (!post_common_sensor_read(cfg, args, reading))
-		return false;
+	post_common_sensor_read(cfg, args, reading);
 
 	/* reading is NULL when the sensor read failed */
 	if (reading == NULL) {
