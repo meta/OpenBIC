@@ -1,0 +1,6 @@
+<map id="plat_get_image_crc_checksum_from_flash" name="plat_get_image_crc_checksum_from_flash">
+<area shape="rect" id="node1" title=" " alt="" coords="5,49,161,90"/>
+<area shape="rect" id="node2" href="$hal__gpio_8c.html#ab1b576cbfd9eddaaf57a5aa5fc383dd1" title=" " alt="" coords="241,5,312,32"/>
+<area shape="rect" id="node3" href="$sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a4232b197f166620563c56256004d3aeb" title=" " alt="" coords="209,56,344,83"/>
+<area shape="rect" id="node4" href="$util__spi_8c.html#a90e1b44cc394b7ecb7a898d2fc31b55d" title=" " alt="" coords="221,107,332,133"/>
+</map>

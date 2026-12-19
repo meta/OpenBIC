@@ -1,0 +1,35 @@
+<map id="cmd_get_fw_version_vr" name="cmd_get_fw_version_vr">
+<area shape="rect" id="node1" title=" " alt="" coords="5,639,165,665"/>
+<area shape="rect" id="node2" href="$shell__arke__power_8c.html#a5fb8a025031360c47a9c0f0ed2ab89b2" title=" " alt="" coords="231,31,394,57"/>
+<area shape="rect" id="node6" href="$minerva-ag_2src_2platform_2plat__pldm__fw__update_8c.html#a67e42a26b005ba14811c6dc61e3886dd" title=" " alt="" coords="216,310,409,351"/>
+<area shape="rect" id="node7" href="$minerva-ag_2src_2platform_2plat__pldm__fw__update_8c.html#a9cf97ec8bc59c5bc8a8c89ae3f4aa73c" title=" " alt="" coords="213,375,412,417"/>
+<area shape="rect" id="node8" href="$sb-el_2src_2platform_2plat__class_8c.html#a9d3145ec260256885f5ad7ae0fee1381" title=" " alt="" coords="249,441,376,468"/>
+<area shape="rect" id="node9" href="$minerva-ag_2src_2platform_2plat__class_8c.html#ae53422b0c9197dab4b66cd9fcbddb5e7" title=" " alt="" coords="257,492,368,519"/>
+<area shape="rect" id="node10" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#af612fa91659722bb5ba98e3752572ced" title=" " alt="" coords="233,543,392,585"/>
+<area shape="rect" id="node11" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#acbdf6ec80f10c919325e5e571427cf6c" title=" " alt="" coords="215,609,410,636"/>
+<area shape="rect" id="node13" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#aaf3c9d1d12d6776c9ce1ec2c153e1a3e" title=" " alt="" coords="245,661,380,702"/>
+<area shape="rect" id="node14" href="$sb-si_2src_2platform_2plat__pldm__fw__update_8c.html#ae1e98a659d447302e290a34974c9fd07" title=" " alt="" coords="222,726,403,767"/>
+<area shape="rect" id="node15" href="$gt-cc_2src_2platform_2plat__class_8c.html#ac47c03a45a44ebb43a20b6a0db9c639b" title=" " alt="" coords="268,792,357,819"/>
+<area shape="rect" id="node16" href="$gt-cc_2src_2platform_2plat__hook_8c.html#abda0c3d7a63cc6f68d1ed88e1d36729d" title=" " alt="" coords="263,843,362,869"/>
+<area shape="rect" id="node18" href="$mp2891_8c.html#a928b8828b2282c2e56aa2eb140be72b4" title=" " alt="" coords="231,893,394,920"/>
+<area shape="rect" id="node19" href="$mp29526_8c.html#a012daa8f92aaed65b01d6170093920fe" title=" " alt="" coords="227,107,398,133"/>
+<area shape="rect" id="node23" href="$mp2971_8c.html#a796944da880207a5a27efca286441a77" title=" " alt="" coords="233,944,393,971"/>
+<area shape="rect" id="node24" href="$mp29816a_8c.html#ab509738683c12a366c9bf503dc11b4f9" title=" " alt="" coords="224,157,401,184"/>
+<area shape="rect" id="node26" href="$raa228249_8c.html#acc19bb4dedbc32674a63175c4c81680a" title=" " alt="" coords="247,995,379,1021"/>
+<area shape="rect" id="node27" href="$raa228249_8c.html#ae88e587e5a4fc2f19f5176cce98a4e48" title=" " alt="" coords="217,1045,408,1072"/>
+<area shape="rect" id="node28" href="$raa229140a_8c.html#a4b503abd410eef25d1058d8c00d94e32" title=" " alt="" coords="243,259,382,285"/>
+<area shape="rect" id="node30" href="$raa229140a_8c.html#a98f0ccbb43e919234bec3ccff5535fd8" title=" " alt="" coords="213,208,412,235"/>
+<area shape="rect" id="node31" href="$raa229621_8c.html#ad0d6c7d452492a49738c3b61a82b9867" title=" " alt="" coords="247,1096,379,1123"/>
+<area shape="rect" id="node32" href="$raa229621_8c.html#ab627cca97782c32aed2f25487d72c841" title=" " alt="" coords="217,1147,408,1173"/>
+<area shape="rect" id="node33" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#a9229c6224b9029726a4240164e574765" title=" " alt="" coords="233,1198,392,1239"/>
+<area shape="rect" id="node3" href="$minerva-ag_2src_2platform_2plat__class_8c.html#ab8ed1e1192e4346f34a2396e50d9f1aa" title=" " alt="" coords="483,5,590,32"/>
+<area shape="rect" id="node4" href="$hal__i2c_8c.html#a10a12888a55c2d866fcf01cbd342652f" title=" " alt="" coords="663,107,781,133"/>
+<area shape="rect" id="node5" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="831,157,973,184"/>
+<area shape="rect" id="node12" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#a18272dc8dce4f373b85555817c2cc6f3" title=" " alt="" coords="462,631,611,673"/>
+<area shape="rect" id="node17" href="$hal__gpio_8c.html#af700ee50de3d113e223c2b011c41f966" title=" " alt="" coords="501,843,572,869"/>
+<area shape="rect" id="node20" href="$mp29526_8c.html#af8089af37fc7ed39805a5dac16293cb1" title=" " alt="" coords="471,56,602,83"/>
+<area shape="rect" id="node21" href="$mp29526_8c.html#ae116b95223d459259b63e81a847730a6" title=" " alt="" coords="469,157,604,184"/>
+<area shape="rect" id="node22" href="$hal__i2c_8c.html#a044cf163a5942b056d4a4feb0c056e9e" title=" " alt="" coords="661,183,783,209"/>
+<area shape="rect" id="node25" href="$mp29816a_8c.html#ae1b19256354a8abbc0d79e36678499d7" title=" " alt="" coords="465,208,608,235"/>
+<area shape="rect" id="node29" href="$raa229140a_8c.html#a9b92ec3647dd5758de33dcb1ca8fa55d" title=" " alt="" coords="460,259,613,285"/>
+</map>

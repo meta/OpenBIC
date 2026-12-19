@@ -1,0 +1,11 @@
+<map id="handle_single_clock_status" name="handle_single_clock_status">
+<area shape="rect" id="node1" title=" " alt="" coords="5,136,144,177"/>
+<area shape="rect" id="node2" href="$plat__clock_8c.html#aeb63ed65e52e74954fdd115a4ba46564" title=" " alt="" coords="225,5,371,47"/>
+<area shape="rect" id="node3" href="$plat__clock_8c.html#a7059753a67f200fcb7efabfbfcc5455e" title=" " alt="" coords="225,71,371,112"/>
+<area shape="rect" id="node4" href="$plat__clock_8c.html#a990942dcecbf3f69f1a092b5f5e0800a" title=" " alt="" coords="217,136,379,177"/>
+<area shape="rect" id="node7" href="$sb-el_2src_2shell_2shell__clock_8c.html#ab7b1bedad1cf85f39ef0b17ce1f133ac" title=" " alt="" coords="192,201,404,243"/>
+<area shape="rect" id="node9" href="$hal__i2c_8c.html#a10a12888a55c2d866fcf01cbd342652f" title=" " alt="" coords="476,263,595,290"/>
+<area shape="rect" id="node5" href="$hal__i2c_8c.html#a129beb22fde8deaaaed57af95c31eb16" title=" " alt="" coords="452,140,619,181"/>
+<area shape="rect" id="node6" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="667,209,809,235"/>
+<area shape="rect" id="node8" href="$sb-el_2src_2platform_2plat__class_8c.html#a9d3145ec260256885f5ad7ae0fee1381" title=" " alt="" coords="472,209,599,235"/>
+</map>
