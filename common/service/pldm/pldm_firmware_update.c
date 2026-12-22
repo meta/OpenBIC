@@ -1057,7 +1057,8 @@ void req_fw_update_handler(void *mctp_p, void *ext_params, void *arg)
 	}
 	state_update(STATE_RDY_XFER);
 
-	cur_aux_state = STATE_AUX_SUCCESS;
+	/* DSP0267 12.12 (GetStatus): AuxState is 3 (idle) in the READY XFER state */
+	cur_aux_state = STATE_AUX_NOT_IN_UPDATE;
 
 exit:
 #ifndef PLDM_UPDATE_POST_UPDATE_BEFORE_APPLY_COMPLETE
