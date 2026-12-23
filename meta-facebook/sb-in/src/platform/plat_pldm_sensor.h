@@ -20,6 +20,16 @@
 #include "pdr.h"
 #include "sensor.h"
 
+/*
+ * All sb-in PLDM numeric sensors share one unit modifier.
+ * PDR raw value = real value * PLAT_SENSOR_UNIT_SCALE
+ * (e.g. 85 degC -> 850000, 0.75 V -> 7500).
+ * Keep PLAT_SENSOR_UNIT_SCALE == 10^(-PLAT_SENSOR_UNIT_MODIFIER).
+ * Table thresholds are raw values, so update them when changing these.
+ */
+#define PLAT_SENSOR_UNIT_MODIFIER (-4)
+#define PLAT_SENSOR_UNIT_SCALE 10000
+
 #define QUICK_POLL_INTERVAL 1000
 
 #define ADDR_UNKNOWN (0xFF >> 1)
@@ -391,11 +401,16 @@ enum SENSOR_NUM_LIST {
 	SENSOR_NUM_UBC2_P12V_CURR_A,
 	SENSOR_NUM_UBC2_P12V_PWR_W,
 	SENSOR_NUM_UBC2_P52V_INPUT_VOLT_V,
+	// PDB1 (sensor number reserved only, no PDR yet)
+	SENSOR_NUM_PDB1_VOLT_VBUS_A,
+	SENSOR_NUM_PDB1_CURR_A,
+	SENSOR_NUM_PDB1_PWR_W,
 	// EVB
 	SENSOR_NUM_P3V3_OSFP_TEMP_C,
 	SENSOR_NUM_P3V3_OSFP_VOLT_V,
 	SENSOR_NUM_P3V3_OSFP_CURR_A,
 	SENSOR_NUM_P3V3_OSFP_PWR_W,
+	SENSOR_NUM_P3V3_OSFP_INPUT_VOLT_V,
 	SENSOR_NUM_NUMBERS,
 };
 
