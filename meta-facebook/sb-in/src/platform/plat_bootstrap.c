@@ -185,7 +185,7 @@ static uint8_t bootstrap_raw_bits(uint8_t rail, uint8_t val)
  */
 static bool bootstrap_get_reg_val(uint8_t rail, uint8_t new_val, uint8_t *reg_val)
 {
-	bootstrap_mapping_register *item = &bootstrap_table[rail];
+	const bootstrap_mapping_register *item = &bootstrap_table[rail];
 
 	switch (item->type) {
 	case STRAP_TYPE_CPLD:
@@ -507,7 +507,7 @@ bool bootstrap_apply_table_to_device(void)
 	bool dc_on = is_mb_dc_on();
 
 	for (int i = 0; i < STRAP_INDEX_MAX; i++) {
-		bootstrap_mapping_register *item = &bootstrap_table[i];
+		const bootstrap_mapping_register *item = &bootstrap_table[i];
 		uint8_t reg_val = 0;
 
 		switch (item->type) {

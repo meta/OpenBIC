@@ -258,8 +258,8 @@ SHELL_STATIC_SUBCMD_SET_CREATE(
 		      "<addr> <byte0> [byte1 ...]  Program bytes (max 32, no auto erase) and verify",
 		      cmd_write, 3, SPIP_MAX_WRITE_SZ - 1),
 	SHELL_CMD_ARG(write_demo, NULL,
-		      "Erase 4KB @0x0, write 'SPIP write test', read back 64 bytes",
-		      cmd_write_demo, 1, 0),
+		      "Erase 4KB @0x0, write 'SPIP write test', read back 64 bytes", cmd_write_demo,
+		      1, 0),
 	SHELL_SUBCMD_SET_END);
 
 SHELL_CMD_REGISTER(crash_dump, &sub_spip_flash_cmds, "SPIP flash test commands", NULL);
