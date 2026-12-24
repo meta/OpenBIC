@@ -640,10 +640,10 @@ void error_log_event(uint16_t error_code, bool log_status)
 				} else if (error_code == NUWA1_MFIO28_ERROR_CODE) {
 					nuwa1_remote_err_last_time_stamp = k_uptime_get();
 				} else {
-				log_todo = false; // Duplicate error, no need to log again
+					log_todo = false; // Duplicate error, no need to log again
 					LOG_INF("Duplicate error_code: 0x%x, log_status: %d",
 						error_code, log_status);
-				return;
+					return;
 				}
 			} else if (log_status == LOG_DEASSERT) {
 				log_todo = true; // The error needs to be cleared
