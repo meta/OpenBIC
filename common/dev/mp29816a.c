@@ -68,7 +68,7 @@ struct cfg_data {
 	uint8_t reg_len;
 };
 
-static int cnt_char(char *s, char c)
+static int cnt_char(const char *s, char c)
 {
 	int cnt = 0;
 	while (*s) {
@@ -690,7 +690,7 @@ bool mp29816a_get_vout_command(sensor_cfg *cfg, uint8_t rail, uint16_t *millivol
 
 	float offset_v = get_vout_cal_offset(val_cal_offset, vid_step);
 	float vout_v = read_value * vid_step + offset_v;
-	*millivolt = (uint16_t)(vout_v * 1000.0f);
+	*millivolt = (uint16_t)(vout_v * 1000.0f + 0.5f);
 
 	return true;
 }
@@ -861,11 +861,12 @@ bool mp29816a_set_vout_offset(sensor_cfg *cfg, uint16_t *write_vout_offset)
 	if (vid_step == 0)
 		return false;
 
-	write_value = (int16_t)((float)(*write_vout_offset) / vid_step);
-	if (write_value > INT16_MAX || write_value < INT16_MIN) {
-		LOG_ERR("Vout offset overflow: %d", write_value);
+	float calculated_value = (float)(*write_vout_offset) / vid_step;
+	if (calculated_value > INT16_MAX || calculated_value < INT16_MIN) {
+		LOG_ERR("Vout offset overflow: %f", calculated_value);
 		return false;
 	}
+	write_value = (int16_t)calculated_value;
 	raw = (uint16_t)write_value;
 	mfr_special_offset[0] = raw & 0xFF;
 	mfr_special_offset[1] = (raw >> 8) & 0xFF;
@@ -900,11 +901,8 @@ bool mp29816a_get_uvp(sensor_cfg *cfg, uint16_t *uvp)
 	*/
 	int16_t uvp_offset = (uvp_offset_value * (-50)) - 50;
 	uint16_t vout_cmd = 0;
-	mp29816a_get_vout_command(cfg, 0, &vout_cmd);
-	uint16_t vout_offset = 0;
-	mp29816a_get_vout_offset(cfg, &vout_offset);
-
-	*uvp = (uint16_t)(vout_cmd + uvp_offset + vout_offset);
+	mp29816a_get_vout_command(cfg, 0, &vout_cmd); // already include vout offset
+	*uvp = (uint16_t)(vout_cmd + uvp_offset);
 	return true;
 }
 
@@ -1023,7 +1021,7 @@ bool mp29816a_set_total_ocp(sensor_cfg *cfg, uint16_t *write_total_ocp)
 	//OCP threshold =  total_ocp_reg_value[7:0] * 8 *IOUT_SCALE_BIT_A(P1/67h bit[2:0])
 	float iout_scale_bit_a = get_iout_scale_bit_a(cfg);
 	uint16_t write_value = (uint16_t)(*write_total_ocp / (8 * iout_scale_bit_a));
-	if (write_value > INT16_MAX || write_value < INT16_MIN) {
+	if (write_value > INT16_MAX) {
 		LOG_ERR("total ocp overflow: %d", write_value);
 		return false;
 	}
@@ -1088,7 +1086,7 @@ bool mp29816a_set_ovp_1(sensor_cfg *cfg, uint16_t *write_ovp_1)
 	}
 	ovp2_threshold = (ovp2_threshold * 50) + 50;
 
-	if (*write_ovp_1 > INT16_MAX || *write_ovp_1 < INT16_MIN) {
+	if (*write_ovp_1 > INT16_MAX) {
 		LOG_ERR("ovp 1 overflow: %d", *write_ovp_1);
 		return false;
 	}
@@ -1184,13 +1182,11 @@ bool mp29816a_get_ovp_2(sensor_cfg *cfg, uint16_t *ovp_2)
 	OVP2  = Vout command + ovp2_threshold + Vout offset
 	*/
 	uint16_t vout_cmd = 0;
-	uint16_t vout_offset = 0;
-
 	if (!mp29816a_get_vout_command(cfg, 0, &vout_cmd)) {
 		return false;
 	}
-	mp29816a_get_vout_offset(cfg, &vout_offset);
-	*ovp_2 = (uint16_t)(vout_cmd + ovp2_threshold + vout_offset);
+	//get vout command already include vout offset
+	*ovp_2 = (uint16_t)(vout_cmd + ovp2_threshold);
 
 	return true;
 }
