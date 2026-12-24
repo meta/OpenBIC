@@ -44,8 +44,6 @@ typedef struct {
 } power_capping_info_t;
 
 static power_capping_info_t power_capping_info = { 0 };
-static const uint16_t cpld_lv1_time_window_list[CPLD_LV1_TIME_WINDOW_NUM] = { 0,  1,  3,  5,
-									      10, 15, 20, 50 };
 static uint8_t prev_set_ucr_status = 0;
 const static uint8_t volt_sensor_id_list[2] = { SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_VOLT_V,
 						SENSOR_NUM_ASIC_P0V75_NUWA1_VDD_VOLT_V };
@@ -239,17 +237,6 @@ bool set_power_capping_vr_oc_warn_limit(uint8_t vr_idx, uint16_t value)
 	return ret;
 }
 
-bool find_cpld_lv1_time_window_idx_by_value(uint8_t *idx, uint16_t value)
-{
-	for (uint8_t i = 0; i < CPLD_LV1_TIME_WINDOW_NUM; i++) {
-		if (cpld_lv1_time_window_list[i] == value) {
-			*idx = i;
-			return true;
-		}
-	}
-	return false;
-}
-
 uint16_t get_power_capping_avg_power(uint8_t vr_idx, uint8_t lv)
 {
 	if (vr_idx >= CAPPING_VR_IDX_MAX) {
@@ -391,19 +378,16 @@ void set_power_capping_time_w(uint8_t vr_idx, uint8_t lv, uint16_t value)
 		return;
 	}
 
-	uint8_t tmp_idx = 0;
-	uint8_t data = 0;
 	switch (lv) {
 	case CAPPING_LV_IDX_LV1:
-		if (find_cpld_lv1_time_window_idx_by_value(&tmp_idx, value)) {
-			data = (tmp_idx << 5);
-			if (!plat_write_cpld(CPLD_OFFSET_POWER_CAPPING_LV1_TIME, &data)) {
-				LOG_ERR("can't w cpld offset %d",
-					CPLD_OFFSET_POWER_CAPPING_LV1_TIME);
-				return;
-			}
-		} else {
-			LOG_ERR("can't find lv1 time by %d", value);
+		// 0x0a ~ 0x64, unit 1us
+		if (value < 10 || value > 100) {
+			LOG_ERR("Wrong setting value %d for LV1", value);
+			return;
+		}
+		uint8_t write_time_w_value = value;
+		if (!plat_write_cpld(CPLD_OFFSET_POWER_CAPPING_LV1_TIME, &write_time_w_value)) {
+			LOG_ERR("can't w cpld offset %d", CPLD_OFFSET_POWER_CAPPING_LV1_TIME);
 			return;
 		}
 		break;
@@ -521,14 +505,20 @@ void plat_power_capping_init()
 	k_sem_init(&power_capping_sem, 0, 1);
 
 	// sync avg_times
-	uint8_t data = 0;
+	uint8_t data = 0x64;
+	LOG_INF("set cpld lv1 time 0x%02x", data);
+	// set LV1 time = 100us
+	if (!plat_write_cpld(CPLD_OFFSET_POWER_CAPPING_LV1_TIME, &data)) {
+		LOG_ERR("can't w cpld offset %d", CPLD_OFFSET_POWER_CAPPING_LV1_TIME);
+	}
 	if (plat_read_cpld(CPLD_OFFSET_POWER_CAPPING_LV1_TIME, &data, 1)) {
-		uint8_t idx = data >> 5;
-		if (idx < CPLD_LV1_TIME_WINDOW_NUM) {
-			power_capping_info.time_w[CAPPING_VR_IDX_NUWA0][CAPPING_LV_IDX_LV1] =
-				cpld_lv1_time_window_list[idx];
-			power_capping_info.time_w[CAPPING_VR_IDX_NUWA1][CAPPING_LV_IDX_LV1] =
-				cpld_lv1_time_window_list[idx];
+		LOG_INF("read cpld lv1 time 0x%02x", data);
+		if (data >= 10 && data <= 100) {
+			power_capping_info.time_w[CAPPING_VR_IDX_NUWA0][CAPPING_LV_IDX_LV1] = data;
+			power_capping_info.time_w[CAPPING_VR_IDX_NUWA1][CAPPING_LV_IDX_LV1] = data;
+			LOG_INF("cpld lv1 time window: %d, nuwa0: %d us, nuwa1: %d us", data,
+				power_capping_info.time_w[CAPPING_VR_IDX_NUWA0][CAPPING_LV_IDX_LV1],
+				power_capping_info.time_w[CAPPING_VR_IDX_NUWA1][CAPPING_LV_IDX_LV1]);
 		} else {
 			LOG_ERR("invalid cpld lv1 time data 0x%02x", data);
 		}

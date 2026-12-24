@@ -35,7 +35,6 @@
 #include "plat_class.h"
 #include "plat_cpld.h"
 #include "plat_hook.h"
-#include "plat_fru.h"
 #include "plat_pldm_sensor.h"
 #include "plat_i2c_target.h"
 #include "plat_power_capping.h"
@@ -48,8 +47,6 @@ LOG_MODULE_REGISTER(plat_i2c_target);
 #define DATA_TABLE_LENGTH_1 1
 #define DATA_TABLE_LENGTH_2 2
 #define DATA_TABLE_LENGTH_4 4
-#define DATA_TABLE_LENGTH_7 7
-#define DATA_TABLE_LENGTH_13 13
 /*
  * Device type definitions:
  *   Aegis  : 0x01
@@ -65,7 +62,7 @@ LOG_MODULE_REGISTER(plat_i2c_target);
 #define CPLD_VERSION_GET_REG 0x32
 #define CPLD_VERSION_GET_REG_LEN 4
 #define STRAP_SET_TYPE 0x44 // 01000100
-#define VR_PWR_BUF_SIZE 38
+#define VR_PWR_BUF_SIZE 56
 #define I2C_TARGET_BUS_ASIC I2C_BUS7 // asic HAMSA
 #define I2C_TARGET_BUS_ASIC_NUWA0 I2C_BUS4 // asic nuwa0
 #define I2C_TARGET_BUS_ASIC_NUWA1 I2C_BUS5 // asic nuwa1
@@ -74,8 +71,6 @@ plat_sensor_init_data *sensor_init_data_table[DATA_TABLE_LENGTH_2] = { NULL };
 plat_sensor_reading *sensor_reading_table[DATA_TABLE_LENGTH_4] = { NULL };
 plat_inventory_ids *inventory_ids_table[DATA_TABLE_LENGTH_1] = { NULL };
 plat_strap_capability *strap_capability_table[DATA_TABLE_LENGTH_1] = { NULL };
-plat_fru_data *fru_board_data_table[DATA_TABLE_LENGTH_13] = { NULL };
-plat_fru_data *fru_product_data_table[DATA_TABLE_LENGTH_7] = { NULL };
 plat_i2c_bridge_command_status *i2c_bridge_command_status_table[DATA_TABLE_LENGTH_1] = { NULL };
 plat_i2c_bridge_command_response_data
 	*i2c_bridge_command_response_data_table[DATA_TABLE_LENGTH_1] = { NULL };
@@ -109,88 +104,6 @@ void *allocate_table(void **buffer, size_t buffer_size)
 		return NULL;
 	}
 	return *buffer;
-}
-
-bool get_fru_info_element(telemetry_info *telemetry_info, char **fru_element,
-			  uint8_t *fru_element_size)
-{
-	CHECK_NULL_ARG_WITH_RETURN(telemetry_info, false);
-
-	FRU_INFO *plat_fru_info = get_fru_info();
-	if (!plat_fru_info)
-		return false;
-
-	switch (telemetry_info->telemetry_offset) {
-	case FRU_BOARD_PART_NUMBER_REG:
-		*fru_element = plat_fru_info->board.board_part_number;
-		break;
-	case FRU_BOARD_SERIAL_NUMBER_REG:
-		*fru_element = plat_fru_info->board.board_serial;
-		break;
-	case FRU_BOARD_PRODUCT_NAME_REG:
-		*fru_element = plat_fru_info->board.board_product;
-		break;
-	case FRU_BOARD_CUSTOM_DATA_1_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[0];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_2_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[1];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_3_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[2];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_4_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[3];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_5_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[4];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_6_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[5];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_7_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[6];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_8_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[7];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_9_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[8];
-		break;
-	case FRU_BOARD_CUSTOM_DATA_10_REG:
-		*fru_element = plat_fru_info->board.board_custom_data[9];
-		break;
-	case FRU_PRODUCT_NAME_REG:
-		*fru_element = plat_fru_info->product.product_name;
-		break;
-	case FRU_PRODUCT_PART_NUMBER_REG:
-		*fru_element = plat_fru_info->product.product_part_number;
-		break;
-	case FRU_PRODUCT_PART_VERSION_REG:
-		*fru_element = plat_fru_info->product.product_version;
-		break;
-	case FRU_PRODUCT_SERIAL_NUMBER_REG:
-		*fru_element = plat_fru_info->product.product_serial;
-		break;
-	case FRU_PRODUCT_ASSET_TAG_REG:
-		*fru_element = plat_fru_info->product.product_asset_tag;
-		break;
-	case FRU_PRODUCT_CUSTOM_DATA_1_REG:
-		*fru_element = plat_fru_info->product.product_custom_data[0];
-		break;
-	case FRU_PRODUCT_CUSTOM_DATA_2_REG:
-		*fru_element = plat_fru_info->product.product_custom_data[1];
-		break;
-	default:
-		LOG_ERR("Unknown reg offset: 0x%02x", telemetry_info->telemetry_offset);
-		break;
-	}
-	if (*fru_element) {
-		*fru_element_size = (uint8_t)strlen(*fru_element);
-	} else {
-		*fru_element_size = 0;
-	}
-	return true;
 }
 
 void update_sensor_reading_by_sensor_number(uint8_t sensor_number)
@@ -295,60 +208,6 @@ bool initialize_sensor_reading(telemetry_info *telemetry_info, uint8_t *buffer_s
 
 	*buffer_size = (uint8_t)table_size;
 	LOG_HEXDUMP_DBG(sensor_data, table_size, "sensor_data");
-	return true;
-}
-
-bool initialize_fru_board_data(telemetry_info *telemetry_info, uint8_t *buffer_size)
-{
-	CHECK_NULL_ARG_WITH_RETURN(telemetry_info, false);
-
-	int table_index = telemetry_info->telemetry_offset - FRU_BOARD_PART_NUMBER_REG;
-	if (table_index < 0 || table_index >= DATA_TABLE_LENGTH_13)
-		return false;
-
-	char *fru_string = NULL;
-	uint8_t fru_length = 0;
-	if (!get_fru_info_element(telemetry_info, &fru_string, &fru_length)) {
-		LOG_ERR("Failed to retrieve FRU Element");
-	}
-
-	size_t table_size = sizeof(plat_fru_data) + fru_length;
-	plat_fru_data *sensor_data =
-		allocate_table((void **)&fru_board_data_table[table_index], table_size);
-	if (!sensor_data)
-		return false;
-
-	sensor_data->data_length = fru_length;
-	memcpy(sensor_data->fru_data, fru_string, fru_length);
-
-	*buffer_size = (uint8_t)table_size;
-	return true;
-}
-
-bool initialize_fru_product_data(telemetry_info *telemetry_info, uint8_t *buffer_size)
-{
-	CHECK_NULL_ARG_WITH_RETURN(telemetry_info, false);
-
-	int table_index = telemetry_info->telemetry_offset - FRU_PRODUCT_NAME_REG;
-	if (table_index < 0 || table_index >= DATA_TABLE_LENGTH_7)
-		return false;
-
-	char *fru_string = NULL;
-	uint8_t fru_length = 0;
-	if (!get_fru_info_element(telemetry_info, &fru_string, &fru_length)) {
-		LOG_ERR("Failed to retrieve FRU Element");
-	}
-
-	size_t table_size = sizeof(plat_fru_data) + fru_length;
-	plat_fru_data *sensor_data =
-		allocate_table((void **)&fru_product_data_table[table_index], table_size);
-	if (!sensor_data)
-		return false;
-
-	sensor_data->data_length = fru_length;
-	memcpy(sensor_data->fru_data, fru_string, fru_length);
-
-	*buffer_size = (uint8_t)table_size;
 	return true;
 }
 
@@ -461,29 +320,6 @@ telemetry_info telemetry_info_table[] = {
 	{ I2C_BRIDGE_COMMAND_REG },
 	{ I2C_BRIDGE_COMMAND_STATUS_REG },
 	{ I2C_BRIDGE_COMMAND_RESPONSE_REG },
-	{ FRU_BOARD_PART_NUMBER_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_SERIAL_NUMBER_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_PRODUCT_NAME_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_1_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_2_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_3_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_4_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_5_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_6_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_7_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_8_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_9_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_BOARD_CUSTOM_DATA_10_REG, 0x00, .telemetry_table_init = initialize_fru_board_data },
-	{ FRU_PRODUCT_NAME_REG, 0x00, .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_PART_NUMBER_REG, 0x00, .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_PART_VERSION_REG, 0x00, .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_SERIAL_NUMBER_REG, 0x00,
-	  .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_ASSET_TAG_REG, 0x00, .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_CUSTOM_DATA_1_REG, 0x00,
-	  .telemetry_table_init = initialize_fru_product_data },
-	{ FRU_PRODUCT_CUSTOM_DATA_2_REG, 0x00,
-	  .telemetry_table_init = initialize_fru_product_data },
 	{ VR_POWER_READING_REG },
 };
 
@@ -536,6 +372,8 @@ uint8_t vr_pwr_sensor_table[] = {
 	SENSOR_NUM_ASIC_P0V9_OWL_W_TRVDD_PWR_W,
 	SENSOR_NUM_ASIC_P0V75_OWL_W_TRVDD_PWR_W,
 	SENSOR_NUM_P3V3_OSFP_PWR_W,
+	SENSOR_NUM_ASIC_P0V9_VDDQ_HBM0246_PWR_W,
+	SENSOR_NUM_ASIC_P0V9_VDDQ_HBM1357_PWR_W,
 };
 
 void vr_power_reading(uint8_t *buffer, size_t buf_size)
@@ -563,6 +401,15 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 	[36:37] - PDB1_P52V_ASIC_SENSE_PWR (Unit: W)
 				EVT1A: Read from BMC through CPLD
 				EVT1B and later: Read from INA238 sensor cache
+	[38:39] - P0V9_OWL_E_TRVDD (Unit: W)
+	[40:41] - P0V75_OWL_E_TRVDD (Unit: W)
+	[42:43] - P0V9_OWL_W_TRVDD (Unit: W)
+	[44:45] - P0V75_OWL_W_TRVDD (Unit: W)
+	[46:47] - P0V8_HAMSA_AVDD_PCIE (Unit: W)
+	[48:49] - P1V2_HAMSA_VDDHRXTX_PCIE (Unit: W)
+	[50:51] - P0V85_HAMSA_VDD (Unit: W)
+	[52:53] - P0V9_VDDQ_HBM0246 (Unit: W)
+	[54:55] - P0V9_VDDQ_HBM1357 (Unit: W)
 	each data is 2 bytes
 	*/
 	float x = 0;
@@ -581,7 +428,8 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 		uint16_t val = 0;
 		int milivolt = 0;
 		milivolt = get_cached_sensor_reading_by_sensor_number(vr_pwr_sensor_table[i]);
-		val = (milivolt + 500) / 1000;
+		/* PLDM power unit modifier is -4, so 10000 counts represent 1 W. */
+		val = (milivolt + 5000) / 10000;
 
 		switch (vr_pwr_sensor_table[i]) {
 		case SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_PWR_W: {
@@ -590,7 +438,7 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 				float pwr_w = get_adc_nuwa_inst_pwr_w(ADC_EL_IDX_NUWA0);
 				uint16_t adc_w = (uint16_t)(pwr_w + 0.5f);
 				memcpy(&buffer[6], &adc_w, 2);
-				nuwa0 = (int)(pwr_w * 1000.0f + 0.5f);
+				nuwa0 = (int)(pwr_w * 10000.0f + 0.5f);
 			} else {
 				memcpy(&buffer[6], &val, 2);
 				nuwa0 = milivolt;
@@ -604,7 +452,7 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 				uint16_t adc_w = (uint16_t)(pwr_w + 0.5f);
 				memcpy(&buffer[8], &adc_w, 2);
 
-				nuwa1 = (int)(pwr_w * 1000.0f + 0.5f);
+				nuwa1 = (int)(pwr_w * 10000.0f + 0.5f);
 			} else {
 				memcpy(&buffer[8], &val, 2);
 				nuwa1 = milivolt;
@@ -650,6 +498,33 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 		case SENSOR_NUM_ASIC_P0V75_OWL_W_VDD_PWR_W:
 			memcpy(&buffer[34], &val, 2);
 			break;
+		case SENSOR_NUM_ASIC_P0V9_OWL_E_TRVDD_PWR_W:
+			memcpy(&buffer[38], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V75_OWL_E_TRVDD_PWR_W:
+			memcpy(&buffer[40], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V9_OWL_W_TRVDD_PWR_W:
+			memcpy(&buffer[42], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V75_OWL_W_TRVDD_PWR_W:
+			memcpy(&buffer[44], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V8_HAMSA_AVDD_PCIE_PWR_W:
+			memcpy(&buffer[46], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P1V2_HAMSA_VDDHRXTX_PCIE_PWR_W:
+			memcpy(&buffer[48], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V85_HAMSA_VDD_PWR_W:
+			memcpy(&buffer[50], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V9_VDDQ_HBM0246_PWR_W:
+			memcpy(&buffer[52], &val, 2);
+			break;
+		case SENSOR_NUM_ASIC_P0V9_VDDQ_HBM1357_PWR_W:
+			memcpy(&buffer[54], &val, 2);
+			break;
 		default:
 			// do nothing
 			break;
@@ -674,9 +549,9 @@ void vr_power_reading(uint8_t *buffer, size_t buf_size)
 		memcpy(&buffer[36], &val, sizeof(val));
 	}
 
-	chiplet0 = ((nuwa0 + 0.5 * x) + 500) / 1000;
-	chiplet1 = ((nuwa1 + 0.5 * x) + 500) / 1000;
-	uint16_t val_x = (uint16_t)((x + 500) / 1000);
+	chiplet0 = ((nuwa0 + 0.5 * x) + 5000) / 10000;
+	chiplet1 = ((nuwa1 + 0.5 * x) + 5000) / 10000;
+	uint16_t val_x = (uint16_t)((x + 5000) / 10000);
 	uint16_t val_c0 = (uint16_t)chiplet0;
 	uint16_t val_c1 = (uint16_t)chiplet1;
 	memcpy(&buffer[0], &val_x, 2);
@@ -1267,36 +1142,6 @@ static bool command_reply_data_handle(void *arg)
 						data->target_rd_msg.msg_length,
 						"i2c bridge command response");
 			} break;
-			case FRU_BOARD_PART_NUMBER_REG:
-			case FRU_BOARD_SERIAL_NUMBER_REG:
-			case FRU_BOARD_PRODUCT_NAME_REG:
-			case FRU_BOARD_CUSTOM_DATA_1_REG:
-			case FRU_BOARD_CUSTOM_DATA_2_REG:
-			case FRU_BOARD_CUSTOM_DATA_3_REG:
-			case FRU_BOARD_CUSTOM_DATA_4_REG:
-			case FRU_BOARD_CUSTOM_DATA_5_REG:
-			case FRU_BOARD_CUSTOM_DATA_6_REG:
-			case FRU_BOARD_CUSTOM_DATA_7_REG:
-			case FRU_BOARD_CUSTOM_DATA_8_REG:
-			case FRU_BOARD_CUSTOM_DATA_9_REG:
-			case FRU_BOARD_CUSTOM_DATA_10_REG: {
-				data->target_rd_msg.msg_length = struct_size;
-				memcpy(data->target_rd_msg.msg,
-				       fru_board_data_table[reg_offset - FRU_BOARD_PART_NUMBER_REG],
-				       struct_size);
-			} break;
-			case FRU_PRODUCT_NAME_REG:
-			case FRU_PRODUCT_PART_NUMBER_REG:
-			case FRU_PRODUCT_PART_VERSION_REG:
-			case FRU_PRODUCT_SERIAL_NUMBER_REG:
-			case FRU_PRODUCT_ASSET_TAG_REG:
-			case FRU_PRODUCT_CUSTOM_DATA_1_REG:
-			case FRU_PRODUCT_CUSTOM_DATA_2_REG: {
-				data->target_rd_msg.msg_length = struct_size;
-				memcpy(data->target_rd_msg.msg,
-				       fru_product_data_table[reg_offset - FRU_PRODUCT_NAME_REG],
-				       struct_size);
-			} break;
 			case CONTROL_VOL_VR_ASIC_P0V75_VDDPHY_HBM0246_REG:
 			case CONTROL_VOL_VR_ASIC_P0V75_VDDPHY_HBM1357_REG:
 			case CONTROL_VOL_VR_ASIC_P1V05_VDDC_HBM0246_REG:
@@ -1390,20 +1235,20 @@ static bool command_reply_data_handle(void *arg)
 					memcpy(&data->target_rd_msg.msg[2], &sensor_value,
 					       sizeof(sensor_value));
 				} else {
-					/* VR sensor cache power in W */
+					/* PLDM power unit modifier is -4 (0.1 mW/count). */
 					sensor_value =
 						(get_cached_sensor_reading_by_sensor_number(
 							 SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_PWR_W) +
-						 500) /
-						1000;
+						 5000) /
+						10000;
 					memcpy(&data->target_rd_msg.msg[0], &sensor_value,
 					       sizeof(sensor_value));
 
 					sensor_value =
 						(get_cached_sensor_reading_by_sensor_number(
 							 SENSOR_NUM_ASIC_P0V75_NUWA1_VDD_PWR_W) +
-						 500) /
-						1000;
+						 5000) /
+						10000;
 					memcpy(&data->target_rd_msg.msg[2], &sensor_value,
 					       sizeof(sensor_value));
 				}

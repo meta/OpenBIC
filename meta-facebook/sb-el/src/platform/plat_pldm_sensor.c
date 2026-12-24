@@ -40,12 +40,9 @@ static bool plat_sensor_ubc_polling_enable_flag = true;
 static bool plat_sensor_temp_polling_enable_flag = true;
 static bool plat_sensor_vr_polling_enable_flag = true;
 static bool plat_sensor_ina238_polling_enable_flag = true;
-static bool plat_vr_change_done_flag = false;
 static uint8_t plat_sensor_one_step_power_enable_flag = 0;
 uint8_t pwr_capping_pollng_rate_type = 0;
 static uint8_t ina238_polling_rate_type = 0;
-void set_plat_vr_change_done_flag(bool value);
-bool get_plat_vr_change_done_flag(void);
 
 static ina238_init_arg ina238_pwr_w_init_args = {
 	.is_init = false,
@@ -1554,8 +1551,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			13000, //uint32_t critical_high;
-			8730, //uint32_t critical_low;
+			9540, //uint32_t critical_high;
+			8460, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -1842,8 +1839,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			7280, //uint32_t critical_low;
+			7950, //uint32_t critical_high;
+			7275, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -2130,8 +2127,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			7280, //uint32_t critical_low;
+			8100, //uint32_t critical_high;
+			6900, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -2346,8 +2343,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			13000, //uint32_t critical_high;
-			8730, //uint32_t critical_low;
+			9540, //uint32_t critical_high;
+			8460, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -2634,8 +2631,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			7280, //uint32_t critical_low;
+			7950, //uint32_t critical_high;
+			7050, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -2922,8 +2919,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11450, //uint32_t critical_high;
-			7230, //uint32_t critical_low;
+			8100, //uint32_t critical_high;
+			6854, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -3138,8 +3135,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			7280, //uint32_t critical_low;
+			8475, //uint32_t critical_high;
+			6900, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -3426,8 +3423,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			7280, //uint32_t critical_low;
+			8475, //uint32_t critical_high;
+			6900, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -3714,8 +3711,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11430, //uint32_t critical_high;
-			7210, //uint32_t critical_low;
+			8475, //uint32_t critical_high;
+			6836, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -4002,8 +3999,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			12000, //uint32_t critical_high;
-			7760, //uint32_t critical_low;
+			8800, //uint32_t critical_high;
+			7800, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -4290,7 +4287,7 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			16000, //uint32_t critical_high;
+			12720, //uint32_t critical_high;
 			11640, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
@@ -4578,8 +4575,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			12800, //uint32_t critical_high;
-			7390, //uint32_t critical_low;
+			9605, //uint32_t critical_high;
+			7395, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -4794,8 +4791,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			6900, //uint32_t critical_low;
+			7950, //uint32_t critical_high;
+			7050, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -5082,8 +5079,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			4400, //uint32_t critical_high;
-			3790, //uint32_t critical_low;
+			5650, //uint32_t critical_high;
+			4600, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -5370,8 +5367,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			14650, //uint32_t critical_high;
-			10010, //uint32_t critical_low;
+			12100, //uint32_t critical_high;
+			10340, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -5586,8 +5583,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			14180, //uint32_t critical_high;
-			9570, //uint32_t critical_low;
+			11000, //uint32_t critical_high;
+			9400, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -5874,8 +5871,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			22000, //uint32_t critical_high;
-			16920, //uint32_t critical_low;
+			19500, //uint32_t critical_high;
+			17460, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -6162,8 +6159,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			11500, //uint32_t critical_high;
-			6900, //uint32_t critical_low;
+			7950, //uint32_t critical_high;
+			7050, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -6450,8 +6447,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			4400, //uint32_t critical_high;
-			3790, //uint32_t critical_low;
+			5650, //uint32_t critical_high;
+			4600, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -6738,8 +6735,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			14650, //uint32_t critical_high;
-			10010, //uint32_t critical_low;
+			12100, //uint32_t critical_high;
+			10340, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -6954,8 +6951,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			13200, //uint32_t critical_high;
-			8650, //uint32_t critical_low;
+			11000, //uint32_t critical_high;
+			9400, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -7242,8 +7239,8 @@ pldm_sensor_info plat_pldm_sensor_vr_table[] = {
 			0x00000000, //uint32_t normal_min;
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
-			22000, //uint32_t critical_high;
-			16920, //uint32_t critical_low;
+			19500, //uint32_t critical_high;
+			17460, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -7606,7 +7603,7 @@ pldm_sensor_info plat_pldm_sensor_quick_vr_table[] = {
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
 			9400, //uint32_t critical_high;
-			6740, //uint32_t critical_low;
+			6743, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -7752,7 +7749,7 @@ pldm_sensor_info plat_pldm_sensor_quick_vr_table[] = {
 			0, //uint32_t warning_high;
 			0, //uint32_t warning_low;
 			9400, //uint32_t critical_high;
-			6700, //uint32_t critical_low;
+			6743, //uint32_t critical_low;
 			0, //uint32_t fatal_high;
 			0, //uint32_t fatal_low;
 		},
@@ -11515,9 +11512,6 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 			LOG_INF("change VR sensors 0x%x address to 0x%x",
 				vr_table[j].pldm_sensor_cfg.num, vr_table[j].pldm_sensor_cfg.target_addr);
 			
-			if (is_mb_dc_on()){
-				set_plat_vr_change_done_flag(true);
-			}
 		}
 	}
 
@@ -11570,51 +11564,6 @@ void change_sensor_cfg(uint8_t asic_board_id, uint8_t tmp_module, uint8_t vr_mod
 	}
 }
 
-void refresh_fab2_mps_nuwa_addr(void)
-{
-	uint8_t board_id = get_asic_board_id();
-	if ((board_id != ASIC_BOARD_ID_EVB && board_id != ASIC_BOARD_ID_ELECTRA) ||
-	    get_board_rev_id() < REV_ID_EVT2_FAB2 || get_vr_module() != VR_MODULE_MPS){
-			set_plat_vr_change_done_flag(true);
-		return;
-		}
-
-	uint8_t nuwa0_addr = convert_vr_addr(I2C_BUS3, ASIC_P0V75_NUWA0_VDD_ADDR,
-					     FAB2_1ND_MPS);
-	uint8_t nuwa1_addr = convert_vr_addr(I2C_BUS2, ASIC_P0V75_NUWA1_VDD_ADDR,
-					     FAB2_1ND_MPS);
-
-	for (uint8_t thread_id = VR_SENSOR_THREAD_ID; thread_id <= QUICK_VR_SENSOR_THREAD_ID;
-	     thread_id++) {
-		pldm_sensor_info *table = plat_pldm_sensor_load(thread_id);
-		int count = plat_pldm_sensor_get_sensor_count(thread_id);
-		if (table == NULL || count < 0)
-			continue;
-
-		for (uint8_t i = 0; i < count; i++) {
-			uint8_t num = table[i].pldm_sensor_cfg.num;
-			if ((num >= SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_TEMP_C &&
-			     num <= SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_PWR_W)) {
-				table[i].pldm_sensor_cfg.target_addr = nuwa0_addr;
-				if (fab2_mps_ic_second_source == true) {
-					table[i].pldm_sensor_cfg.type = sensor_dev_mp29526;
-				}
-			} else if ((num >= SENSOR_NUM_ASIC_P0V75_NUWA1_VDD_TEMP_C &&
-				    num <= SENSOR_NUM_ASIC_P0V75_NUWA1_VDD_PWR_W)) {
-				table[i].pldm_sensor_cfg.target_addr = nuwa1_addr;
-				if (fab2_mps_ic_second_source == true) {
-					table[i].pldm_sensor_cfg.type = sensor_dev_mp29526;
-				}
-			}
-		}
-	}
-
-	set_plat_vr_change_done_flag(true);
-
-	LOG_DBG("refresh FAB2 MPS NUWA address: NUWA0=0x%x, NUWA1=0x%x", nuwa0_addr,
-		nuwa1_addr);
-}
-
 bool is_dc_access(uint8_t sensor_num)
 {
 	return is_mb_dc_on();
@@ -11650,11 +11599,6 @@ void set_plat_sensor_one_step_enable_flag(uint8_t value)
 	plat_sensor_one_step_power_enable_flag = value;
 }
 
-void set_plat_vr_change_done_flag(bool value)
-{
-	plat_vr_change_done_flag = value;
-}
-
 bool get_plat_sensor_polling_enable_flag()
 {
 	return plat_sensor_polling_enable_flag;
@@ -11683,11 +11627,6 @@ bool get_plat_sensor_vr_polling_enable_flag()
 uint8_t get_plat_sensor_one_step_enable_flag()
 {
 	return plat_sensor_one_step_power_enable_flag;
-}
-
-bool get_plat_vr_change_done_flag()
-{
-	return plat_vr_change_done_flag;
 }
 
 bool is_ubc_access(uint8_t sensor_num)
@@ -11762,7 +11701,7 @@ bool is_vr_access(uint8_t sensor_num)
 
 	} else {
 		return (is_dc_access(sensor_num) && get_plat_sensor_vr_polling_enable_flag() &&
-			get_plat_sensor_polling_enable_flag() && is_update_state_idle() && get_plat_vr_change_done_flag());
+			get_plat_sensor_polling_enable_flag() && is_update_state_idle());
 	}
 }
 

@@ -11,6 +11,9 @@
 #include <logging/log.h>
 #include "plat_ioexp.h"
 #include "plat_class.h"
+#include "pldm_oem.h"
+#include "arke_smbus.h"
+#include "plat_isr.h"
 
 #define CPLD_ADDR (0x4C >> 1)
 #define I2C_BUS_CPLD I2C_BUS11
@@ -24,6 +27,8 @@
 #define CHECK_BITS_678 0xE0
 #define CHECK_BITS_78 0xC0
 #define CHECK_BITS_8 0x80
+#define CHECK_BITS_012356 0x6F
+#define CHECK_BITS_0 0x01
 
 LOG_MODULE_REGISTER(plat_cpld);
 
@@ -104,9 +109,11 @@ typedef struct _vr_error_callback_info_ {
 } vr_error_callback_info;
 
 bool vr_error_callback(cpld_info *cpld_info, uint8_t *current_cpld_value);
+bool asic_temp_error_callback(cpld_info *cpld_info, uint8_t *current_cpld_value);
 
 // clang-format off
 cpld_info cpld_info_table[] = {
+	{ VR_EN_PIN_READING_5, 						0x00, 0xFE, true, 0x00, false, 0x00,  .status_changed_cb = ubc_en_changed_callback, .bit_check_mask = CHECK_BITS_0 },
 	{ VR_POWER_FAULT_1_REG, 						0x00, 0x00, true, 0x00, true, 0x00,  .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_ALL_BITS },
 	{ VR_POWER_FAULT_2_REG, 						0x00, 0x00, true, 0x00, true, 0x00,  .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_ALL_BITS },
 	{ VR_POWER_FAULT_3_REG, 						0x00, 0x00, true, 0x00, true, 0x00,  .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_ALL_BITS },
@@ -118,6 +125,7 @@ cpld_info cpld_info_table[] = {
 	{ SYSTEM_ALERT_FAULT_REG, 			0xFF, 0xFF, true, 0x00, false, 0x00, .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_BITS_8 },
 	{ ASIC_TEMP_OVER_REG, 				0xFF, 0xFF, true, 0x00, true, 0x00,  .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_BITS_8 },
 	{ TEMP_IC_OVER_FAULT_REG, 			0xFF, 0xFF, true, 0x00, false, 0x00, .status_changed_cb = vr_error_callback, .bit_check_mask = CHECK_BITS_678 },
+	{ MFIO_FOR_ELECTRA, 				0x80, 0x80, true, 0x00, true, 0x00, .status_changed_cb = asic_temp_error_callback, .bit_check_mask = CHECK_BITS_012356 },
 };
 
 bool cpld_polling_enable_flag = true;
@@ -413,66 +421,37 @@ bool get_plat_vr_hot_mask_flag()
 
 int get_vr_hot(void)
 {
-	const bool is_evb =
-        (get_asic_board_id() == ASIC_BOARD_ID_EVB);
 	uint8_t reg_val = 0;
-	uint8_t bit_pos = is_evb ?
-        VR_HOT_EVB_BIT : VR_HOT_ELECTRA_BIT;
 
-	if(is_evb) {
-		if (!tca6424a_i2c_read(TCA6424A_OUTPUT_PORT_0, &reg_val, 1)) {
-			LOG_ERR("read VR_HOT via IO exp failed");
-			return -1;
-		}
-	} else {
-		if (!plat_read_cpld(ASIC_VR_HOT_SWITCH, &reg_val, 1)) {
-			LOG_ERR("read VR_HOT via CPLD failed");
-			return -1;
-		}
+	if (!plat_read_cpld(ASIC_VR_HOT_SWITCH, &reg_val, 1)) {
+		LOG_ERR("read VR_HOT via CPLD failed");
+		return -1;
 	}
-	bool vr_hot_enabled = (reg_val & BIT(bit_pos)) != 0;
+
+	bool vr_hot_enabled = (reg_val & BIT(VR_HOT_ELECTRA_BIT)) != 0;
 	return vr_hot_enabled;
 }
 
 bool set_vr_hot(bool enable)
 {
-    const bool is_evb =
-        (get_asic_board_id() == ASIC_BOARD_ID_EVB);
+	uint8_t reg_val;
 
-    uint8_t reg_val;
-    uint8_t bit_pos = is_evb ?
-        VR_HOT_EVB_BIT : VR_HOT_ELECTRA_BIT;
-
-    if (is_evb) {
-        if (!tca6424a_i2c_read(TCA6424A_OUTPUT_PORT_0, &reg_val, 1)) {
-		LOG_ERR("read VR_HOT via IO exp failed");
-            return false;
-		}
-    } else {
-        if (!plat_read_cpld(ASIC_VR_HOT_SWITCH, &reg_val, 1)) {
+	if (!plat_read_cpld(ASIC_VR_HOT_SWITCH, &reg_val, 1)) {
 		LOG_ERR("read VR_HOT via CPLD failed");
-            return false;
-		}
-    }
+		return false;
+	}
 
-    if (enable)
-        reg_val |= BIT(bit_pos);
-    else
-        reg_val &= ~BIT(bit_pos);
+	if (enable)
+		reg_val |= BIT(VR_HOT_ELECTRA_BIT);
+	else
+		reg_val &= ~BIT(VR_HOT_ELECTRA_BIT);
 
-    if (is_evb) {
-        if (!tca6424a_i2c_write(TCA6424A_OUTPUT_PORT_0, &reg_val, 1)) {
-			LOG_ERR("write VR_HOT via IO exp failed");
-			return false;
-		}
-    } else {
-        if (!plat_write_cpld(ASIC_VR_HOT_SWITCH, &reg_val)) {
-			LOG_ERR("write VR_HOT via CPLD failed");
-			return false;
-		}
-    }
+	if (!plat_write_cpld(ASIC_VR_HOT_SWITCH, &reg_val)) {
+		LOG_ERR("write VR_HOT via CPLD failed");
+		return false;
+	}
 
-    return true;
+	return true;
 }
 
 bool trigger_vr_hot()
@@ -505,6 +484,89 @@ bool restore_vr_hot()
 	if(!set_vr_hot(false)) {
 		LOG_ERR("Failed to restore VR hot");
 		return false;
+	}
+
+	return true;
+}
+
+bool asic_temp_error_callback(cpld_info *cpld_info, uint8_t *current_cpld_value)
+{
+	CHECK_NULL_ARG_WITH_RETURN(cpld_info, false);
+	CHECK_NULL_ARG_WITH_RETURN(current_cpld_value, false);
+
+	LOG_WRN("ASIC temp error callback triggered current_cpld_value: 0x%02X", *current_cpld_value);
+
+	// Get the expected value based on the current DC status
+	uint8_t expected_val = is_mb_dc_on() ? cpld_info->dc_on_defaut : cpld_info->dc_off_defaut;
+
+	// Calculate current faults and new faults
+	uint8_t current_fault = (*current_cpld_value ^ expected_val) & cpld_info->bit_check_mask;
+	uint8_t status_changed_bit = current_fault ^ cpld_info->is_fault_bit_map;
+
+	if (!status_changed_bit)
+		return true; // No new faults, return early
+
+	// Iterate through each bit in status_changed_bit to handle the corresponding VR
+	for (uint8_t bit = 0; bit < 8; bit++) {
+		if (!(status_changed_bit & BIT(bit)))
+			continue;
+
+		// Dynamically generate the error code
+		uint16_t error_code = (CPLD_UNEXPECTED_VAL_TRIGGER_CAUSE << 13) | (bit << 8) |
+				      cpld_info->cpld_offset;
+
+		uint8_t bit_val = (*current_cpld_value & BIT(bit)) >> bit;
+		uint8_t expected_bit_val = (expected_val & BIT(bit)) >> bit;
+
+		if (bit_val != expected_bit_val) {
+			LOG_ERR("ASIC TEMP: Generated error code: 0x%04X (bit %d, CPLD offset 0x%02X)",
+				error_code, bit, cpld_info->cpld_offset);
+			uint8_t error_asic_temp_code = 0;
+			uint8_t asic_send_data = 0;
+			uint8_t temp_data[ASIC_MONITOR_TEMP_REG_LEN] = { 0 };
+			if (read_asic_reg(ASIC_MONITOR_TEMP_REG, (uint8_t *)temp_data,
+					ASIC_MONITOR_TEMP_REG_LEN) != 0) {
+				LOG_ERR("Can't get max asic temp data from ASIC, reg: 0x%02x",
+					ASIC_MONITOR_TEMP_REG);
+			}
+			LOG_WRN("reg 0x%02X, bit 0x%2X, error_code 0x%04X", cpld_info->cpld_offset, bit, error_code);
+			switch (bit) {
+			case HAMSA_MFIO22:
+				error_asic_temp_code = HAMSA_MFIO22_ERR_EVENT;
+				asic_send_data = temp_data[1];
+				break;
+			case NUWA0_MFIO24:
+				error_asic_temp_code = NUWA0_MFIO24_ERR_EVENT;
+				asic_send_data = temp_data[2];
+				break;
+			case NUWA1_MFIO28:
+				error_asic_temp_code = NUWA1_MFIO28_ERR_EVENT;
+				asic_send_data = temp_data[3];
+				break;
+			case HAMSA_MFIO23:
+				error_asic_temp_code = HAMSA_MFIO23_ERR_EVENT;
+				asic_send_data = *current_cpld_value;
+				plat_asic_thermtrip_error_log(LOG_ASSERT);
+				break;
+			case NUWA0_MFIO31:
+				error_asic_temp_code = NUWA0_MFIO31_ERR_EVENT;
+				asic_send_data = *current_cpld_value;
+				plat_asic_thermtrip_error_log(LOG_ASSERT);
+				break;
+			case NUWA1_MFIO30:
+				error_asic_temp_code = NUWA1_MFIO30_ERR_EVENT;
+				asic_send_data = *current_cpld_value;
+				plat_asic_thermtrip_error_log(LOG_ASSERT);
+				break;
+			default:
+				LOG_ERR("Unknown ASIC temp error bit: %d", bit);
+				break;
+			}
+			// black box log
+			error_log_event(error_code, LOG_ASSERT);
+			// send log to bmc
+			packaged_bmc_log(ARKE_FAULT, error_asic_temp_code, asic_send_data, 0);
+		}
 	}
 
 	return true;

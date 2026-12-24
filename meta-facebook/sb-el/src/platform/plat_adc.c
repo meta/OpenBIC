@@ -77,8 +77,8 @@ typedef struct {
 //NUWA1: level 2 , level3
 adc_info_t adc_info[ADC_IDX_MAX] = { { .avg_times = 20, .ucr = 1600 },
 				     { .avg_times = 60, .ucr = 1600 },
-				     { .avg_times = 500, .ucr = 1070 },
-				     { .avg_times = 500, .ucr = 1070 } };
+				     { .avg_times = 600, .ucr = 1070 },
+				     { .avg_times = 800, .ucr = 1070 } };
 
 static const struct device *spi_dev;
 
@@ -260,12 +260,12 @@ static void update_adc_info(uint16_t raw_data, uint8_t base_idx, float vref)
 		if (base_idx == ADC_EL_IDX_NUWA0) {
 			temp_voltage_value = get_cached_sensor_reading_by_sensor_number(
 						     SENSOR_NUM_ASIC_P0V75_NUWA0_VDD_VOLT_V) /
-					     1000.0;
+					     10000.0;
 			inst_nuwa0 = temp_voltage_value;
 		} else if (base_idx == ADC_EL_IDX_NUWA1) {
 			temp_voltage_value = get_cached_sensor_reading_by_sensor_number(
 						     SENSOR_NUM_ASIC_P0V75_NUWA1_VDD_VOLT_V) /
-					     1000.0;
+					     10000.0;
 			inst_nuwa1 = temp_voltage_value;
 		}
 		// transfer to uint16_t
@@ -883,4 +883,10 @@ void plat_adc_electra_init(void)
 	k_thread_name_set(&adc_electra_poll_thread, "platform adc(electra) read");
 
 	LOG_INF("ADC(electra) polling thread started...\n");
+}
+
+void set_is_adc_init(uint8_t value)
+{
+	is_adc_init = value ? true : false;
+	LOG_INF("set is_adc_init to %d", is_adc_init);
 }
