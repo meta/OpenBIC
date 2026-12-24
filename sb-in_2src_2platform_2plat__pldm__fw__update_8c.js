@@ -1,0 +1,28 @@
+var sb_in_2src_2platform_2plat__pldm__fw__update_8c =
+[
+    [ "compnt_mapping_sensor", "structcompnt__mapping__sensor.html", "structcompnt__mapping__sensor" ],
+    [ "ARKE_BOOT0_IMG_SIZE", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a62bdd5c3142ee6d5fd25041d69c05c19", null ],
+    [ "ASIC_RST_0_MASK", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a847baa72eddd2a38e2ed90de02448080", null ],
+    [ "ASIC_RST_1_MASK", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a7be56f6aaeb78235d6e512918b377a4b", null ],
+    [ "ASIC_VERSION_BYTE", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a2917eacba07a57732cd12124017323fc", null ],
+    [ "CPLD_OFFSET_ASIC_RST_0", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#acd97ed42fdc63e926033b6eda800220f", null ],
+    [ "CPLD_OFFSET_ASIC_RST_1", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a40922357263058116fbae86e29880ced", null ],
+    [ "I2C_MAX_RETRY", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#ae7ac508aac4e3198bd0ac348eda0bb5f", null ],
+    [ "PLAT_WAIT_SENSOR_POLLING_END_DELAY_MS", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a74932603294479467e6dac645041ce1b", null ],
+    [ "VR_COMPONENT_DEF", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#abffa0626eee4cf75172ee4d0b3ffb658", null ],
+    [ "find_sensor_id_and_name_by_firmware_comp_id", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a67e42a26b005ba14811c6dc61e3886dd", null ],
+    [ "get_fw_version_boot0_from_asic", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#ab104f6861b9ef27ec6ba4a0595360abd", null ],
+    [ "load_pldmupdate_comp_config", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a84b55c56e630fec3f93531b93a30787c", null ],
+    [ "LOG_MODULE_REGISTER", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a8b763c7581469856ba5367f22641f805", null ],
+    [ "pal_warm_reset_prepare", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#acc31407f56e83db405e566a01fba5df2", null ],
+    [ "plat_get_image_crc_checksum", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a52f26b79ff70d44bcb6936486df39776", null ],
+    [ "plat_get_image_crc_checksum_from_flash", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a7b326ed2aef45e0ccfe0c9c8f0114c2e", null ],
+    [ "plat_get_image_version", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a1708c3a36625f60637905976a0478012", null ],
+    [ "plat_pldm_mtia_flash_update", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#ad0af96919cadebfb1a66f7f515c1729b", null ],
+    [ "plat_pldm_query_device_identifiers", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#aaff664e9a0e40d7e2e0b41d74df17ca5", null ],
+    [ "plat_reset_prepare", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#aff0c3b44d617acc2315bf6978df5cf20", null ],
+    [ "plat_set_asic_reset", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a4232b197f166620563c56256004d3aeb", null ],
+    [ "update_temp_boot0_version", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#ab01998f6ce2d704c41bdbd99d998c761", null ],
+    [ "PLDMUPDATE_FW_CONFIG_TABLE", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#aa3080b88f0c3b5903ef055d7f1551ad4", null ],
+    [ "vr_compnt_mapping_sensor_table", "sb-in_2src_2platform_2plat__pldm__fw__update_8c.html#a804a57766dc7dacd681f0eab1f866319", null ]
+];

@@ -1,0 +1,7 @@
+<map id="check_312_5MHz_init_status" name="check_312_5MHz_init_status">
+<area shape="rect" id="node1" title=" " alt="" coords="5,23,156,65"/>
+<area shape="rect" id="node2" href="$sb-el_2src_2platform_2plat__class_8c.html#ac75907698060d09869954dde878eb3cd" title=" " alt="" coords="204,5,325,32"/>
+<area shape="rect" id="node3" href="$minerva-ag_2src_2platform_2plat__class_8c.html#ab8ed1e1192e4346f34a2396e50d9f1aa" title=" " alt="" coords="211,56,318,83"/>
+<area shape="rect" id="node4" href="$hal__i2c_8c.html#a10a12888a55c2d866fcf01cbd342652f" title=" " alt="" coords="373,56,492,83"/>
+<area shape="rect" id="node5" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="540,56,683,83"/>
+</map>
