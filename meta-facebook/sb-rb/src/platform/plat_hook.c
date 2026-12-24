@@ -831,7 +831,7 @@ bool plat_set_voffset_mmc_command(uint8_t rail, int16_t *millivolt, bool is_perm
 
 	bool ret = false;
 	uint8_t sensor_id = vr_rail_table[rail].sensor_id;
-	sensor_cfg *cfg = get_sensor_cfg_by_sensor_id(sensor_id);
+	const sensor_cfg *cfg = get_sensor_cfg_by_sensor_id(sensor_id);
 	if (cfg == NULL) {
 		LOG_ERR("Failed to get sensor config for sensor 0x%x", sensor_id);
 		return false;
