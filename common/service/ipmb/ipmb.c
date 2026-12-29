@@ -194,6 +194,7 @@ void insert_req_ipmi_msg(ipmi_msg_cfg *pnode, ipmi_msg *msg, uint8_t index)
 				return;
 			}
 			pnode->next = temp->next;
+			unregister_seq(index, temp->buffer.seq_target);
 			SAFE_FREE(temp);
 			seq_current_count[index]--;
 		}
