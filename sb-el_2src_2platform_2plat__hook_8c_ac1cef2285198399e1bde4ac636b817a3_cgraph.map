@@ -1,0 +1,12 @@
+<map id="plat_clear_vr_status" name="plat_clear_vr_status">
+<area shape="rect" id="node1" title=" " alt="" coords="5,139,144,166"/>
+<area shape="rect" id="node2" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#acbdf6ec80f10c919325e5e571427cf6c" title=" " alt="" coords="192,13,387,39"/>
+<area shape="rect" id="node4" href="$mp29526_8c.html#a01c048c92f5144d1990e001d0f0ee07b" title=" " alt="" coords="204,63,375,90"/>
+<area shape="rect" id="node5" href="$mp2971_8c.html#a0a68a027e8162171c8459a9daaab4bae" title=" " alt="" coords="207,114,371,141"/>
+<area shape="rect" id="node8" href="$mp29816a_8c.html#ab4bb04d3e05cb0f05048f61d6bf9635e" title=" " alt="" coords="200,165,379,191"/>
+<area shape="rect" id="node9" href="$raa228249_8c.html#a4c6834ebc7ac66da484af879c713dbed" title=" " alt="" coords="222,216,357,257"/>
+<area shape="rect" id="node10" href="$raa229140a_8c.html#aeb08f74a0ccfb3792b0276a260e0a3c1" title=" " alt="" coords="218,281,361,323"/>
+<area shape="rect" id="node3" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#a18272dc8dce4f373b85555817c2cc6f3" title=" " alt="" coords="435,5,584,47"/>
+<area shape="rect" id="node6" href="$hal__i2c_8c.html#a044cf163a5942b056d4a4feb0c056e9e" title=" " alt="" coords="449,194,570,221"/>
+<area shape="rect" id="node7" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="632,194,775,221"/>
+</map>

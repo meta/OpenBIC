@@ -1,0 +1,14 @@
+<map id="cmd_get_clock_status" name="cmd_get_clock_status">
+<area shape="rect" id="node1" title=" " alt="" coords="5,85,159,111"/>
+<area shape="rect" id="node2" href="$sb-el_2src_2shell_2shell__clock_8c.html#a75bcf4ac351fff2c86b2510989920401" title=" " alt="" coords="217,34,335,61"/>
+<area shape="rect" id="node3" href="$sb-el_2src_2shell_2shell__clock_8c.html#af3a970f3878c24d99008a6889338f74c" title=" " alt="" coords="217,85,335,111"/>
+<area shape="rect" id="node4" href="$sb-el_2src_2shell_2shell__clock_8c.html#a1ed2a7fc29aba557748bfa0fbece87ec" title=" " alt="" coords="207,136,345,177"/>
+<area shape="rect" id="node5" href="$plat__clock_8c.html#aeb63ed65e52e74954fdd115a4ba46564" title=" " alt="" coords="426,5,573,47"/>
+<area shape="rect" id="node6" href="$plat__clock_8c.html#a7059753a67f200fcb7efabfbfcc5455e" title=" " alt="" coords="426,71,573,112"/>
+<area shape="rect" id="node7" href="$plat__clock_8c.html#a990942dcecbf3f69f1a092b5f5e0800a" title=" " alt="" coords="419,136,580,177"/>
+<area shape="rect" id="node10" href="$sb-el_2src_2shell_2shell__clock_8c.html#ab7b1bedad1cf85f39ef0b17ce1f133ac" title=" " alt="" coords="393,201,605,243"/>
+<area shape="rect" id="node12" href="$hal__i2c_8c.html#a10a12888a55c2d866fcf01cbd342652f" title=" " alt="" coords="677,263,796,290"/>
+<area shape="rect" id="node8" href="$hal__i2c_8c.html#a129beb22fde8deaaaed57af95c31eb16" title=" " alt="" coords="653,140,820,181"/>
+<area shape="rect" id="node9" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="868,209,1011,235"/>
+<area shape="rect" id="node11" href="$sb-el_2src_2platform_2plat__class_8c.html#a9d3145ec260256885f5ad7ae0fee1381" title=" " alt="" coords="673,209,800,235"/>
+</map>

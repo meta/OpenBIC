@@ -1,0 +1,7 @@
+<map id="plat_thermal_alert_scan" name="plat_thermal_alert_scan">
+<area shape="rect" id="node1" title=" " alt="" coords="5,78,165,105"/>
+<area shape="rect" id="node2" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#ac4f3e167fe90d0dea50fa899f9d5acc2" title=" " alt="" coords="213,78,331,105"/>
+<area shape="rect" id="node3" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#af612fa91659722bb5ba98e3752572ced" title=" " alt="" coords="379,5,537,47"/>
+<area shape="rect" id="node4" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#ab9563efddd6de9d2ccf6ad3ff5b44125" title=" " alt="" coords="383,71,533,112"/>
+<area shape="rect" id="node5" href="$pldm__firmware__update_8c.html#a224e51b685ca4b971208055323f23f07" title=" " alt="" coords="387,137,529,163"/>
+</map>

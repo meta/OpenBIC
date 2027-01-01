@@ -1,0 +1,12 @@
+<map id="quick_sensor_poll_handler" name="quick_sensor_poll_handler">
+<area shape="rect" id="node1" title=" " alt="" coords="5,162,180,189"/>
+<area shape="rect" id="node2" href="$sb-el_2src_2platform_2plat__pldm__fw__update_8c.html#ab104f6861b9ef27ec6ba4a0595360abd" title=" " alt="" coords="246,5,395,47"/>
+<area shape="rect" id="node5" href="$minerva-ag_2src_2platform_2plat__pldm__sensor_8c.html#af612fa91659722bb5ba98e3752572ced" title=" " alt="" coords="241,71,400,112"/>
+<area shape="rect" id="node6" href="$sensor_8c.html#ab9a824489ded146dddedddfb3d2b5a5c" title=" " alt="" coords="228,137,413,163"/>
+<area shape="rect" id="node7" href="$hal__gpio_8c.html#ab1b576cbfd9eddaaf57a5aa5fc383dd1" title=" " alt="" coords="285,187,356,214"/>
+<area shape="rect" id="node8" href="$gt-cc_2src_2platform_2plat__hook_8c.html#abda0c3d7a63cc6f68d1ed88e1d36729d" title=" " alt="" coords="271,238,370,265"/>
+<area shape="rect" id="node10" href="$sb-el_2src_2platform_2plat__pldm__fw__update_8c.html#a0928d708bd3a8cb7dd580fbb234751f4" title=" " alt="" coords="241,289,400,315"/>
+<area shape="rect" id="node3" href="$hal__i2c_8c.html#a129beb22fde8deaaaed57af95c31eb16" title=" " alt="" coords="461,5,628,47"/>
+<area shape="rect" id="node4" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="676,13,819,39"/>
+<area shape="rect" id="node9" href="$hal__gpio_8c.html#af700ee50de3d113e223c2b011c41f966" title=" " alt="" coords="509,238,580,265"/>
+</map>

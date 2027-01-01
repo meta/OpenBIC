@@ -1,0 +1,7 @@
+<map id="cmd_get_fw_version_asic" name="cmd_get_fw_version_asic">
+<area shape="rect" id="node1" title=" " alt="" coords="5,42,179,69"/>
+<area shape="rect" id="node2" href="$sb-el_2src_2platform_2plat__pldm__fw__update_8c.html#ab104f6861b9ef27ec6ba4a0595360abd" title=" " alt="" coords="231,5,381,47"/>
+<area shape="rect" id="node5" href="$sb-el_2src_2platform_2plat__pldm__fw__update_8c.html#a0928d708bd3a8cb7dd580fbb234751f4" title=" " alt="" coords="227,71,385,98"/>
+<area shape="rect" id="node3" href="$hal__i2c_8c.html#a129beb22fde8deaaaed57af95c31eb16" title=" " alt="" coords="433,5,600,47"/>
+<area shape="rect" id="node4" href="$hal__i2c_8c.html#abe0116512c803f4b7188c17345eb998f" title=" " alt="" coords="648,13,791,39"/>
+</map>
